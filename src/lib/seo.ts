@@ -20,7 +20,6 @@ export function buildOrganizationAndLocalBusinessSchema(): Record<string, unknow
       url: SITE_CONFIG.canonicalBase,
       email: SITE_CONFIG.contact.salesEmail,
       telephone: SITE_CONFIG.contact.phoneDisplay,
-      taxID: `ABN ${SITE_CONFIG.abn}`,
       address: {
         '@type': 'PostalAddress',
         streetAddress: SITE_CONFIG.registeredAddress.street,

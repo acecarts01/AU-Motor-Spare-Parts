@@ -1,6 +1,7 @@
 import { useStore } from '../context/StoreContext';
 import { CATEGORIES } from '../data/categories';
 import { SITE_CONFIG } from '../data/siteConfig';
+import { AbnVerificationTrigger } from './AbnVerificationTrigger';
 
 export function Footer() {
   const { navigate, storefrontSettings } = useStore();
@@ -22,9 +23,11 @@ export function Footer() {
             <p className="text-xs leading-relaxed text-slate-400">
               {SITE_CONFIG.tagline}. Nationwide Australian delivery across NSW, VIC, QLD, SA, WA, TAS, ACT &amp; NT.
             </p>
-            <div className="space-y-1 border-t border-slate-800 pt-3 font-mono text-[11px] text-slate-400">
+            <div className="space-y-1.5 border-t border-slate-800 pt-3 font-mono text-[11px] text-slate-400">
               <div className="font-semibold text-slate-200">{SITE_CONFIG.legalEntity}</div>
-              <div>ABN {SITE_CONFIG.abn} · ACN {SITE_CONFIG.acn}</div>
+              <div>
+                <AbnVerificationTrigger label="ABN-Verified Entity (Click to View)" variant="dark" className="font-sans text-[11px]" />
+              </div>
               <div>{SITE_CONFIG.registeredAddress.formatted}</div>
               <div>{storefrontSettings.phoneDisplay} · {storefrontSettings.salesEmail}</div>
             </div>
@@ -149,8 +152,10 @@ export function Footer() {
 
         {/* Copyright Row */}
         <div className="mt-6 flex flex-col items-start justify-between gap-2 border-t border-slate-900 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
-          <div>
-            © {new Date().getFullYear()} {SITE_CONFIG.legalEntity} (ABN {SITE_CONFIG.abn}). All prices in AUD inclusive of 10% GST.
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <span>
+              © {new Date().getFullYear()} {SITE_CONFIG.legalEntity} (ABN-Verified Australian Business). All prices in AUD inclusive of 10% GST.
+            </span>
           </div>
           <div className="font-mono text-[11px]">
             {SITE_CONFIG.domain} · ADR · ACCC · ADG 7.8 Compliant

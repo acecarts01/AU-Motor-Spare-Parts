@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, ChevronDown, Mail, MapPin, MessageSquare, Phone, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { AbnVerificationTrigger } from '../components/AbnVerificationTrigger';
 import { TrustpilotSlider } from '../components/TrustpilotSlider';
 import { useStore } from '../context/StoreContext';
 import { getCatalogStats } from '../data/catalog';
@@ -13,9 +14,9 @@ export function AboutPage() {
 
   useEffect(() => {
     applySeoMetadata({
-      title: 'About AUS AUTO SPARES PTY LTD (ABN 43 649 658 579) — AU AUTO SPARES DIRECT',
+      title: 'About AUS AUTO SPARES PTY LTD (ABN-Verified) — AU AUTO SPARES DIRECT',
       description:
-        'Verified Australian automotive parts supplier operated by AUS AUTO SPARES PTY LTD from 316-322 Diment Road, Burton, SA 5110 with nationwide dispatch.',
+        'ABN-verified Australian automotive parts supplier operated by AUS AUTO SPARES PTY LTD from 316-322 Diment Road, Burton, SA 5110 with nationwide dispatch.',
       canonicalPath: '/about',
     });
   }, []);
@@ -23,15 +24,13 @@ export function AboutPage() {
   return (
     <div>
       <section className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-        <p className="text-xs font-semibold text-sky-700">Verified Australian Proprietary Company</p>
+        <p className="text-xs font-semibold text-sky-700">ABN-Verified Australian Proprietary Company</p>
         <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
           Built for precision vehicle fitment across Australia.
         </h1>
         <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-600">
           <strong>{SITE_CONFIG.siteName}</strong> is operated by{' '}
-          <strong>{SITE_CONFIG.legalEntity}</strong> (ABN{' '}
-          <span className="font-mono">{SITE_CONFIG.abn}</span> · ACN{' '}
-          <span className="font-mono">{SITE_CONFIG.acn}</span>) from our primary distribution warehouse at{' '}
+          <strong>{SITE_CONFIG.legalEntity}</strong>, an ABN-verified Australian business operating from our primary distribution warehouse at{' '}
           <strong>{SITE_CONFIG.registeredAddress.formatted}</strong>. We engineer our online catalog around a single consolidated relational SKU schema so Australian motorists and workshops never wade through duplicate listings or mismatched international part numbers.
         </p>
 
@@ -39,10 +38,10 @@ export function AboutPage() {
           <div>
             <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Registered Entity</div>
             <div className="mt-1.5 text-sm font-bold text-slate-900">{SITE_CONFIG.legalEntity}</div>
-            <div className="mt-1 font-mono text-xs text-slate-600">
-              ABN {SITE_CONFIG.abn} · ACN {SITE_CONFIG.acn}
+            <div className="mt-1.5 text-xs">
+              <AbnVerificationTrigger label="ABN Verified · Click to View Details" variant="light" />
             </div>
-            <div className="mt-1 text-xs text-slate-500">{SITE_CONFIG.asicStatus}</div>
+            <div className="mt-1.5 text-xs text-slate-500">{SITE_CONFIG.asicStatus}</div>
           </div>
           <div>
             <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Registered Office &amp; Dispatch</div>
@@ -357,7 +356,9 @@ export function ContactPage() {
               <div>
                 <div className="font-semibold text-slate-900">{SITE_CONFIG.legalEntity}</div>
                 <div className="text-xs text-slate-600">{SITE_CONFIG.registeredAddress.formatted}</div>
-                <div className="font-mono text-xs text-slate-500">ABN {SITE_CONFIG.abn} · ACN {SITE_CONFIG.acn}</div>
+                <div className="mt-1 text-xs">
+                  <AbnVerificationTrigger label="ABN Verified · Click to View Details" variant="light" />
+                </div>
               </div>
             </div>
             <div className="flex items-start gap-3">

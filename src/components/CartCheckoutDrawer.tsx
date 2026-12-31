@@ -535,7 +535,7 @@ export function CartCheckoutDrawer() {
                   <span>Order Lodged — Reference {confirmedOrder.order_ref}</span>
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-emerald-800">
-                  Use reference <strong className="font-mono">{confirmedOrder.order_ref}</strong> when completing settlement below. A GST tax invoice from {SITE_CONFIG.legalEntity} (ABN {SITE_CONFIG.abn}) has been queued for {confirmedOrder.customer_email}.
+                  Use reference <strong className="font-mono">{confirmedOrder.order_ref}</strong> when completing settlement below. A GST tax invoice from {SITE_CONFIG.legalEntity} (ABN-verified Australian business) has been queued for {confirmedOrder.customer_email}.
                 </p>
               </div>
 

@@ -12,7 +12,7 @@ export const FAQ_ITEMS: Array<{ category: string; question: string; answer: stri
     category: 'Fitment & Verification',
     question: 'Will using aftermarket Ryco, Bendix, or Penrite parts void my new car warranty?',
     answer:
-      'No. Under the Australian Consumer Law (ACCC), vehicle manufacturers cannot void your statutory warranty simply because you service your vehicle using quality aftermarket parts that meet or exceed OEM specifications. Every service kit and component includes an Australian GST tax invoice from AUS AUTO SPARES PTY LTD (ABN 43 649 658 579).',
+      'No. Under the Australian Consumer Law (ACCC), vehicle manufacturers cannot void your statutory warranty simply because you service your vehicle using quality aftermarket parts that meet or exceed OEM specifications. Every service kit and component includes an official Australian GST tax invoice from AUS AUTO SPARES PTY LTD (an ABN-verified Australian proprietary company).',
   },
   {
     category: 'Payment Methods',

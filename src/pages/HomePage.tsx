@@ -1,5 +1,6 @@
 import { ArrowRight, Check, ShieldCheck, Truck } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
+import { AbnVerificationTrigger } from '../components/AbnVerificationTrigger';
 import { ProductCard } from '../components/ProductCard';
 import { TrustpilotSlider } from '../components/TrustpilotSlider';
 import { useStore } from '../context/StoreContext';
@@ -28,7 +29,7 @@ export function HomePage() {
     applySeoMetadata({
       title: 'AU AUTO SPARES DIRECT — Car Spare Parts Australia & 4x4 Upgrades',
       description:
-        'Shop 520+ precision car spare parts in Australia with verified Year, Make, Model & Engine fitment. Operated by AUS AUTO SPARES PTY LTD (ABN 43 649 658 579).',
+        'Shop 520+ precision car spare parts in Australia with verified Year, Make, Model & Engine fitment. Operated by an ABN-verified Australian proprietary company.',
       canonicalPath: '/',
     });
   }, []);
@@ -53,7 +54,7 @@ export function HomePage() {
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-500">
                   <span className="font-semibold text-sky-700">Australian Direct Trade &amp; Retail</span>
                   <span aria-hidden="true">·</span>
-                  <span className="font-mono">ABN {SITE_CONFIG.abn}</span>
+                  <AbnVerificationTrigger label="ABN Verified Business" variant="light" />
                   <span aria-hidden="true">·</span>
                   <span>Burton, SA 5110</span>
                 </div>
@@ -256,11 +257,14 @@ export function HomePage() {
               <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-sky-600" aria-hidden="true" />
               <div>
                 <h3 className="text-sm font-semibold text-slate-900">
-                  Verified Australian Entity (ABN {SITE_CONFIG.abn})
+                  ABN-Verified Australian Business
                 </h3>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
                   Operated by {SITE_CONFIG.legalEntity} from {SITE_CONFIG.registeredAddress.formatted}. Full 10% GST tax invoices issued on every order.
                 </p>
+                <div className="mt-2 text-xs">
+                  <AbnVerificationTrigger label="Click to view ABN & ASIC details" variant="light" />
+                </div>
               </div>
             </div>
             <div className="flex items-start gap-3.5">

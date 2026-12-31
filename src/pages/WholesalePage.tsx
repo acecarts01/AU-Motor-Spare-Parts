@@ -1,5 +1,6 @@
 import { Check, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { AbnVerificationTrigger } from '../components/AbnVerificationTrigger';
 import { useStore } from '../context/StoreContext';
 import { SITE_CONFIG } from '../data/siteConfig';
 import { applySeoMetadata } from '../lib/seo';
@@ -26,7 +27,7 @@ export function WholesalePage() {
     applySeoMetadata({
       title: 'Wholesale & Trade Auto Parts Accounts — AU AUTO SPARES DIRECT',
       description:
-        'Apply for a trade account with AUS AUTO SPARES PTY LTD (ABN 43 649 658 579). Tiered mechanical workshop pricing, VIN cross-referencing, and national pallet freight.',
+        'Apply for a trade account with AUS AUTO SPARES PTY LTD, an ABN-verified Australian supplier. Tiered mechanical workshop pricing, VIN cross-referencing, and national pallet freight.',
       canonicalPath: '/wholesale',
     });
   }, []);
@@ -89,7 +90,7 @@ export function WholesalePage() {
             Australian Mechanical Workshop &amp; Fleet Accounts
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-slate-600">
-            Direct wholesale supply from {SITE_CONFIG.legalEntity} (ABN {SITE_CONFIG.abn}) covering service kits, heavy-duty 4x4 brakes, diesel filtration, batteries, and commercial fleet consumables.
+            Direct wholesale supply from {SITE_CONFIG.legalEntity} (an ABN-verified Australian business) covering service kits, heavy-duty 4x4 brakes, diesel filtration, batteries, and commercial fleet consumables.
           </p>
 
           <ul className="mt-6 space-y-3 text-sm text-slate-700">
@@ -106,10 +107,12 @@ export function WholesalePage() {
             ))}
           </ul>
 
-          <div className="mt-8 border-t border-slate-200 pt-5 font-mono text-xs text-slate-600">
-            <div className="font-semibold text-slate-900">{SITE_CONFIG.legalEntity}</div>
-            <div>ABN {SITE_CONFIG.abn} · ACN {SITE_CONFIG.acn}</div>
-            <div>{SITE_CONFIG.registeredAddress.formatted}</div>
+          <div className="mt-8 space-y-1 border-t border-slate-200 pt-5 text-xs text-slate-600">
+            <div className="font-mono font-semibold text-slate-900">{SITE_CONFIG.legalEntity}</div>
+            <div>
+              <AbnVerificationTrigger label="ABN Verified · Click to Verify Entity" variant="light" />
+            </div>
+            <div className="font-mono">{SITE_CONFIG.registeredAddress.formatted}</div>
           </div>
         </div>
 
