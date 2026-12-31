@@ -1,4 +1,6 @@
 import {
+  AlertTriangle,
+  ArrowRight,
   Car,
   Check,
   ChevronDown,
@@ -6,6 +8,7 @@ import {
   Hash,
   RotateCcw,
   Search,
+  ShieldCheck,
   ShoppingBag,
   Trash2,
   Wrench,
@@ -21,24 +24,22 @@ import {
 } from '../data/catalog';
 import { VEHICLE_BY_ID, VEHICLES } from '../data/vehicles';
 import {
+  AU_STATE_SPECS,
   buildServiceKitForVehicle,
   decodeAustralianVinOrRego,
+  SAMPLE_AU_REGISTRATIONS,
+  SAMPLE_AU_VINS,
   searchByOemOrSku,
   SERVICE_INTERVALS,
+  type AuStateCode,
   type VinDecodeResult,
 } from '../lib/fitmentTools';
 import { InstantSearchBar } from './InstantSearchBar';
 
 type FinderMode = 'ymm' | 'rego_vin' | 'service_kit' | 'oem_search';
 
-const AU_STATES = ['SA', 'QLD', 'NSW', 'VIC', 'WA', 'TAS', 'ACT', 'NT'] as const;
-
-const SAMPLE_PLATES = [
-  { state: 'SA', plate: 'S123HIL', label: 'SA · S123HIL (HiLux)' },
-  { state: 'QLD', plate: '482RNG', label: 'QLD · 482RNG (Ranger)' },
-  { state: 'NSW', plate: 'DMX90A', label: 'NSW · DMX90A (D-MAX)' },
-  { state: 'VIC', plate: '1VF620', label: 'VIC · 1VF620 (VF V8)' },
-];
+const AU_STATES: AuStateCode[] = ['SA', 'QLD', 'NSW', 'VIC', 'WA', 'TAS', 'ACT', 'NT'];
+const QUICK_SAMPLE_PLATES = SAMPLE_AU_REGISTRATIONS.slice(0, 6);
 
 export function FitmentFinderBar() {
   const {
@@ -64,8 +65,8 @@ export function FitmentFinderBar() {
   const [model, setModel] = useState<string>(activeVehicle?.model ?? '');
   const [engineVehicleId, setEngineVehicleId] = useState<string>(activeVehicle?.vehicle_id ?? '');
 
-  // Mode 2: Australian Rego + State & 17-Digit VIN Decoder
-  const [auState, setAuState] = useState<string>('SA');
+  // Mode 2: Australian Rego + State & 17-Digit ISO 3779 VIN Decoder
+  const [auState, setAuState] = useState<AuStateCode>('SA');
   const [vinRegoInput, setVinRegoInput] = useState('');
   const [vinResult, setVinResult] = useState<VinDecodeResult | null>(null);
   const [vinSearched, setVinSearched] = useState(false);
@@ -155,23 +156,34 @@ export function FitmentFinderBar() {
     }
   };
 
-  const handleDecodeVinRego = (e: React.FormEvent) => {
-    e.preventDefault();
-    const res = decodeAustralianVinOrRego(vinRegoInput, auState);
+  const runVinRegoDecode = (rawInput: string, stateCode: AuStateCode) => {
+    const res = decodeAustralianVinOrRego(rawInput, stateCode);
     setVinResult(res);
     setVinSearched(true);
-    if (res && res.candidates.length === 1) {
+    if (res?.regoBreakdown?.state && res.regoBreakdown.state !== stateCode) {
+      setAuState(res.regoBreakdown.state);
+    }
+    if (res && res.autoSelected && res.candidates.length === 1) {
       const v = res.candidates[0];
-      selectVehicle(v.vehicle_id, res.inferredYear ?? v.year_to, true);
+      const resolvedYear = res.inferredYear ?? v.year_to;
+      selectVehicle(v.vehicle_id, resolvedYear, true);
     }
   };
 
-  const handleTrySamplePlate = (st: string, plate: string) => {
+  const handleDecodeVinRego = (e: React.FormEvent) => {
+    e.preventDefault();
+    runVinRegoDecode(vinRegoInput, auState);
+  };
+
+  const handleTrySamplePlate = (st: AuStateCode, plate: string) => {
     setAuState(st);
     setVinRegoInput(plate);
-    const res = decodeAustralianVinOrRego(plate, st);
-    setVinResult(res);
-    setVinSearched(true);
+    runVinRegoDecode(plate, st);
+  };
+
+  const handleTrySampleVin = (vin: string) => {
+    setVinRegoInput(vin);
+    runVinRegoDecode(vin, auState);
   };
 
   const handleLockDecodedCandidate = (vehicleId: string, inferredYear?: number) => {
@@ -482,99 +494,261 @@ export function FitmentFinderBar() {
             </form>
           )}
 
-          {/* MODE 2: Australian Rego + State & 17-Digit VIN Decoder */}
-          {mode === 'rego_vin' && (
-            <div className="mt-2.5 space-y-2.5">
-              <form
-                onSubmit={handleDecodeVinRego}
-                className="grid grid-cols-1 gap-2 sm:grid-cols-12"
-              >
-                <select
-                  aria-label="Australian Registration State"
-                  value={auState}
-                  onChange={(e) => setAuState(e.target.value)}
-                  className="h-9 rounded-md border border-slate-700 bg-slate-800 px-3 font-mono text-xs font-semibold text-white sm:col-span-2"
+          {/* MODE 2: Australian Rego + State & 17-Digit ISO 3779 VIN Decoder */}
+          {mode === 'rego_vin' && (() => {
+            const cleanedLen = vinRegoInput.trim().replace(/[^A-Za-z0-9]/g, '').length;
+            const looksLikeVin = cleanedLen > 8;
+            const stateSpec = AU_STATE_SPECS[auState];
+            const autoMatchedVehicle =
+              vinResult?.autoSelected && vinResult.candidates.length === 1
+                ? vinResult.candidates[0]
+                : null;
+            const autoMatchedPartsCount = autoMatchedVehicle
+              ? getMatchingPartCountForVehicle(autoMatchedVehicle.vehicle_id)
+              : 0;
+
+            return (
+              <div className="mt-2.5 space-y-2.5">
+                <form
+                  onSubmit={handleDecodeVinRego}
+                  className="grid grid-cols-1 gap-2 sm:grid-cols-12"
                 >
-                  {AU_STATES.map((st) => (
-                    <option key={st} value={st}>
-                      {st}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="text"
-                  value={vinRegoInput}
-                  onChange={(e) => {
-                    setVinRegoInput(e.target.value);
-                    setVinSearched(false);
-                  }}
-                  placeholder="Enter AU Rego (e.g., S123HIL), 17-digit VIN (e.g., MR0KA3CD...), or Engine Code (1GD-FTV)"
-                  className="h-9 rounded-md border border-slate-700 bg-slate-800 px-3 font-mono text-xs uppercase text-white placeholder:normal-case placeholder:text-slate-400 focus:border-sky-500 focus:outline-none sm:col-span-8"
-                />
-                <button
-                  type="submit"
-                  className="h-9 rounded-md bg-sky-500 px-4 text-xs font-semibold text-white hover:bg-sky-400 sm:col-span-2"
-                >
-                  Decode Fitment
-                </button>
-              </form>
-
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-400">
-                <span>Try AU sample plates:</span>
-                {SAMPLE_PLATES.map((sp) => (
-                  <button
-                    key={sp.plate}
-                    type="button"
-                    onClick={() => handleTrySamplePlate(sp.state, sp.plate)}
-                    className="font-mono text-sky-300 underline hover:text-white"
+                  <select
+                    aria-label="Australian Registration State or Territory"
+                    value={auState}
+                    onChange={(e) => setAuState(e.target.value as AuStateCode)}
+                    className="h-9 rounded-md border border-slate-700 bg-slate-800 px-3 font-mono text-xs font-semibold text-white sm:col-span-2"
                   >
-                    {sp.label}
-                  </button>
-                ))}
-              </div>
-
-              {vinSearched && !vinResult && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs text-slate-300">
-                  <span>
-                    No instant local match for <strong className="font-mono text-white">{vinRegoInput.toUpperCase()}</strong>. Send your VIN or plate to our Burton SA counter for manual OEM verification.
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileExpanded(false);
-                      navigate('/contact');
-                    }}
-                    className="font-semibold text-sky-400 underline hover:text-sky-300"
-                  >
-                    Verify with Burton SA Desk
-                  </button>
-                </div>
-              )}
-
-              {vinResult && (
-                <div className="rounded-md border border-slate-700 bg-slate-800/90 p-3">
-                  <div className="text-xs font-semibold text-sky-300">{vinResult.confidenceLabel}</div>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {vinResult.candidates.slice(0, 6).map((cand) => (
-                      <button
-                        key={cand.vehicle_id}
-                        type="button"
-                        onClick={() => handleLockDecodedCandidate(cand.vehicle_id, vinResult.inferredYear)}
-                        className="rounded border border-slate-600 bg-slate-900 px-3 py-1.5 text-left text-xs transition-colors hover:border-sky-400 hover:bg-slate-800"
+                    {AU_STATES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="relative sm:col-span-8">
+                    <input
+                      type="text"
+                      maxLength={20}
+                      value={vinRegoInput}
+                      onChange={(e) => {
+                        setVinRegoInput(e.target.value);
+                        setVinSearched(false);
+                      }}
+                      placeholder={`Enter ${auState} Rego (e.g., ${stateSpec.exampleFormat}), 17-char VIN (MR0HA3CD…), or Engine Code (1GD-FTV)`}
+                      className="h-9 w-full rounded-md border border-slate-700 bg-slate-800 pl-3 pr-20 font-mono text-xs uppercase text-white placeholder:normal-case placeholder:text-slate-400 focus:border-sky-500 focus:outline-none"
+                    />
+                    {cleanedLen > 0 && (
+                      <span
+                        className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-[10px] font-semibold tabular-nums ${
+                          cleanedLen === 17
+                            ? 'text-emerald-400'
+                            : looksLikeVin
+                              ? 'text-sky-400'
+                              : 'text-slate-400'
+                        }`}
                       >
-                        <div className="font-semibold text-white">
-                          {vinResult.inferredYear ?? `${cand.year_from}-${cand.year_to}`} {cand.make} {cand.model}
-                        </div>
-                        <div className="font-mono text-[11px] text-slate-400">
-                          {cand.series} · {cand.engine_size} {cand.engine_code}
-                        </div>
+                        {looksLikeVin ? `VIN ${cleanedLen}/17` : `${auState} REGO`}
+                      </span>
+                    )}
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={cleanedLen < 3}
+                    className="h-9 rounded-md bg-sky-500 px-4 text-xs font-semibold text-white transition-colors hover:bg-sky-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400 sm:col-span-2"
+                  >
+                    Decode &amp; Select
+                  </button>
+                </form>
+
+                {/* One-Click Sample AU Plates & 17-Char ISO 3779 VINs */}
+                <div className="space-y-1 text-[11px] text-slate-400">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="font-semibold text-slate-300">Sample AU Plates:</span>
+                    {QUICK_SAMPLE_PLATES.map((sp) => (
+                      <button
+                        key={`${sp.state}-${sp.plate}`}
+                        type="button"
+                        onClick={() => handleTrySamplePlate(sp.state, sp.plate)}
+                        className="font-mono text-sky-300 underline decoration-sky-400/50 underline-offset-2 hover:text-white"
+                      >
+                        {sp.shortLabel}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="font-semibold text-slate-300">Sample 17-Char VINs:</span>
+                    {SAMPLE_AU_VINS.map((sv) => (
+                      <button
+                        key={sv.vin}
+                        type="button"
+                        onClick={() => handleTrySampleVin(sv.vin)}
+                        className="font-mono text-emerald-300 underline decoration-emerald-400/50 underline-offset-2 hover:text-white"
+                      >
+                        {sv.label}
                       </button>
                     ))}
                   </div>
                 </div>
-              )}
-            </div>
-          )}
+
+                {/* ISO 3779 Character Validation Error */}
+                {vinSearched && vinResult?.validationWarning && (
+                  <div className="flex items-start gap-2.5 rounded-md border border-amber-500/40 bg-amber-950/40 px-3.5 py-2.5 text-xs text-amber-200">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+                    <div>
+                      <div className="font-semibold text-amber-100">{vinResult.confidenceLabel}</div>
+                      <p className="mt-0.5 text-[11px] text-amber-200/90">{vinResult.validationWarning}</p>
+                    </div>
+                  </div>
+                )}
+
+                {/* No Instant Local Match */}
+                {vinSearched && !vinResult && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs text-slate-300">
+                    <span>
+                      No instant match for <strong className="font-mono text-white">{vinRegoInput.toUpperCase()}</strong> ({auState}). Send your VIN or plate to our Burton SA counter for manual OEM build-sheet lookup.
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileExpanded(false);
+                        navigate('/contact');
+                      }}
+                      className="font-semibold text-sky-400 underline hover:text-sky-300"
+                    >
+                      Verify with Burton SA Desk
+                    </button>
+                  </div>
+                )}
+
+                {/* Auto-Selected Single Vehicle Confirmation + Structured ISO 3779 / Rego Breakdown */}
+                {autoMatchedVehicle && vinResult && (
+                  <div className="rounded-md border border-emerald-500/40 bg-emerald-950/35 p-3.5">
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-300">
+                          <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
+                          <span>Auto-Selected in Fitment Finder · {vinResult.confidenceLabel}</span>
+                        </div>
+                        <div className="mt-1 font-display text-sm font-bold text-white">
+                          {vinResult.inferredYear ?? `${autoMatchedVehicle.year_from}-${autoMatchedVehicle.year_to}`}{' '}
+                          {autoMatchedVehicle.make} {autoMatchedVehicle.model} {autoMatchedVehicle.series} —{' '}
+                          {autoMatchedVehicle.engine_size} {autoMatchedVehicle.engine_code} ({autoMatchedVehicle.fuel_type})
+                        </div>
+
+                        {/* Structured VIN Breakdown */}
+                        {vinResult.vinBreakdown && (
+                          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-slate-300">
+                            <span>
+                              WMI: <strong className="text-white">{vinResult.vinBreakdown.wmi}</strong> ({vinResult.vinBreakdown.originCountry})
+                            </span>
+                            {vinResult.vinBreakdown.vds && (
+                              <span>
+                                VDS: <strong className="text-white">{vinResult.vinBreakdown.vds}</strong>
+                              </span>
+                            )}
+                            {vinResult.vinBreakdown.modelYear && (
+                              <span>
+                                Year: <strong className="text-white">{vinResult.vinBreakdown.modelYear}</strong>
+                              </span>
+                            )}
+                            {vinResult.vinBreakdown.checkDigitStatus === 'valid' && (
+                              <span className="text-emerald-300">ISO Check Digit: Verified</span>
+                            )}
+                            {vinResult.vinBreakdown.checkDigitStatus === 'adm_non_standard' && (
+                              <span className="text-slate-400">ADM Import Format (Pos 9 VDS)</span>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Structured AU Rego Breakdown */}
+                        {vinResult.regoBreakdown && (
+                          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[11px] text-slate-300">
+                            <span>
+                              Registry: <strong className="text-white">{vinResult.regoBreakdown.state}</strong> ({vinResult.regoBreakdown.stateName})
+                            </span>
+                            <span>
+                              Plate: <strong className="text-white">{vinResult.regoBreakdown.plate}</strong>
+                            </span>
+                            {vinResult.regoBreakdown.vinReference && (
+                              <span>
+                                Linked VIN: <strong className="text-sky-300">{vinResult.regoBreakdown.vinReference}</strong>
+                              </span>
+                            )}
+                            {vinResult.regoBreakdown.matchedStateNote && (
+                              <span className="text-amber-300">{vinResult.regoBreakdown.matchedStateNote}</span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex shrink-0 flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMobileExpanded(false);
+                            setMode('ymm');
+                            navigate('/shop');
+                          }}
+                          className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md bg-emerald-500 px-3.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
+                        >
+                          <span>Shop {autoMatchedPartsCount} Confirmed Fit Parts</span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMode('ymm')}
+                          className="inline-flex h-9 items-center rounded-md border border-slate-600 bg-slate-900 px-3 text-xs font-medium text-slate-200 hover:border-slate-400 hover:text-white"
+                        >
+                          View in YMM
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Multi-Candidate WMI / Chassis Disambiguation Picker */}
+                {vinResult && !autoMatchedVehicle && vinResult.candidates.length > 0 && (
+                  <div className="rounded-md border border-slate-700 bg-slate-800/90 p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-xs font-semibold text-sky-300">{vinResult.confidenceLabel}</div>
+                      <span className="text-[11px] text-slate-400">
+                        Select your exact engine variant to auto-lock fitment:
+                      </span>
+                    </div>
+                    {vinResult.vinBreakdown && (
+                      <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5 font-mono text-[11px] text-slate-400">
+                        <span>WMI: <strong className="text-slate-200">{vinResult.vinBreakdown.wmi}</strong> ({vinResult.vinBreakdown.originCountry})</span>
+                        {vinResult.vinBreakdown.modelYear && (
+                          <span>Model Year: <strong className="text-slate-200">{vinResult.vinBreakdown.modelYear}</strong></span>
+                        )}
+                      </div>
+                    )}
+                    <div className="mt-2.5 flex flex-wrap gap-2">
+                      {vinResult.candidates.slice(0, 6).map((cand) => {
+                        const matchCount = getMatchingPartCountForVehicle(cand.vehicle_id);
+                        return (
+                          <button
+                            key={cand.vehicle_id}
+                            type="button"
+                            onClick={() => handleLockDecodedCandidate(cand.vehicle_id, vinResult.inferredYear)}
+                            className="rounded border border-slate-600 bg-slate-900 px-3 py-1.5 text-left text-xs transition-colors hover:border-sky-400 hover:bg-slate-800"
+                          >
+                            <div className="font-semibold text-white">
+                              {vinResult.inferredYear ?? `${cand.year_from}-${cand.year_to}`} {cand.make} {cand.model}
+                            </div>
+                            <div className="font-mono text-[11px] text-slate-400">
+                              {cand.series} · {cand.engine_size} {cand.engine_code} ({cand.fuel_type}) ·{' '}
+                              <span className="text-emerald-400">{matchCount} parts</span>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
           {/* MODE 3: Kilometre Logbook Service Kit Builder */}
           {mode === 'service_kit' && (

@@ -5,9 +5,10 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
-import { ALL_PRODUCTS, PRODUCT_BY_SKU } from './src/data/catalog.ts';
+import { ALL_PRODUCTS, getMatchingPartCountForVehicle, PRODUCT_BY_SKU } from './src/data/catalog.ts';
 import { CATEGORIES } from './src/data/categories.ts';
 import { SITE_CONFIG } from './src/data/siteConfig.ts';
+import { decodeAustralianVinOrRego } from './src/lib/fitmentTools.ts';
 import type { OrderRecord, PaymentMethod } from './src/types/catalog.ts';
 
 dotenv.config();
@@ -475,6 +476,38 @@ async function startServer() {
 ## Compliance
 - Australian Design Rules (ADR), ACCC Australian Consumer Law, and ADG 7.8 Dangerous Goods road freight compliance.
 `);
+  });
+
+  // 5b. Australian VIN & State Registration Decoder API
+  app.post('/api/decode-vehicle', (req, res) => {
+    const queryInput = sanitizeString(req.body?.query ?? req.body?.vin ?? req.body?.rego, 32);
+    const rawState = sanitizeString(req.body?.state, 8).toUpperCase();
+    const state = AU_STATES.has(rawState) ? rawState : 'SA';
+
+    if (queryInput.length < 3) {
+      res.status(400).json({ error: 'Enter at least 3 characters for a VIN, AU registration, or engine code.' });
+      return;
+    }
+
+    const decoded = decodeAustralianVinOrRego(queryInput, state);
+    if (!decoded) {
+      res.status(404).json({
+        matched: false,
+        query: queryInput.toUpperCase(),
+        state,
+        message: 'No instant Australian VIN or registration match found.',
+      });
+      return;
+    }
+
+    res.json({
+      matched: decoded.candidates.length > 0,
+      ...decoded,
+      candidates: decoded.candidates.map((v) => ({
+        ...v,
+        matching_parts_count: getMatchingPartCountForVehicle(v.vehicle_id),
+      })),
+    });
   });
 
   // 6. robots.txt & canonical sitemap.xml
