@@ -1,0 +1,70 @@
+export const SITE_CONFIG = {
+  siteName: 'AU AUTO SPARES DIRECT',
+  domain: 'auautosparesdirect.com',
+  canonicalBase: 'https://auautosparesdirect.com',
+  tagline: "Australia's Direct Source for Precision Car Parts, Engine Service Kits & 4x4 Upgrades",
+  legalEntity: 'AUS AUTO SPARES PTY LTD',
+  abn: '43 649 658 579',
+  acn: '649 658 579',
+  asicStatus: 'Registered Australian Proprietary Company, Limited By Shares',
+  registeredAddress: {
+    street: '316-322 Diment Road',
+    suburb: 'Burton',
+    state: 'SA',
+    postcode: '5110',
+    country: 'Australia',
+    formatted: '316-322 Diment Road, Burton, SA 5110, Australia',
+  },
+  nationalHubs: ['Burton, SA 5110 (Head Office & Primary Dispatch)', 'Brisbane, QLD 4000 (East Coast Trade Hub)'],
+  contact: {
+    salesEmail: 'sales@auautosparesdirect.com',
+    supportEmail: 'support@auautosparesdirect.com',
+    phoneDisplay: '1300 000 000',
+    phoneHref: 'tel:1300000000',
+    whatsappNumber: '+61400000000',
+    whatsappDisplay: '+61 400 000 000',
+    hours: 'Mon-Fri 7:30am - 5:30pm ACST | Sat 8:30am - 1:00pm ACST',
+  },
+  commerce: {
+    currency: 'AUD',
+    currencySymbol: '$',
+    gstRate: 0.1,
+    freeShippingThreshold: 199,
+    flatShippingFee: 14.95,
+    dgFreightSurcharge: 24.95,
+    bulkyFreightFee: 39.0,
+    cryptoDiscountPercent: 5,
+    eftDetails: {
+      accountName: 'AUS AUTO SPARES PTY LTD',
+      bsb: '065-114',
+      accountNumber: '1084 6579',
+      payId: 'payments@auautosparesdirect.com',
+    },
+    cryptoWallets: {
+      btc: 'bc1qau4sparesdirect9x7m2k8f5p4v3n6w2y8h0j4r',
+      usdtTrc20: 'TAuSparesDirect9x7m2k8f5p4v3n6w2y8',
+      usdtErc20: '0x742d35Cc6634C0532925a3b844Bc454e4438f44e',
+    },
+  },
+  trustpilot: {
+    score: 4.9,
+    totalReviews: 1240,
+    label: 'Excellent',
+  },
+  compliance: {
+    fitmentAdvisory:
+      'AUSTRALIAN FITMENT & COMPLIANCE ADVISORY: Always verify your vehicle’s exact Year, Make, Model, Series, and Engine Code (or VIN/Rego) before ordering or installing parts. Aftermarket exhaust, emissions, and lighting components must meet Australian Design Rules (ADR) and state road authority regulations for public road use. Automotive batteries, oils, aerosols, and fluids are dispatched in accordance with Australian Dangerous Goods (ADG 7.8) freight regulations.',
+    adgNotice:
+      'ADG 7.8 Dangerous Goods Freight Notice: Classified automotive batteries (Class 8/9), engine oils, coolants, and aerosols are dispatched exclusively via licensed road freight (TNT / StarTrack Road Express). Air express and PO Box delivery are unavailable for DG items.',
+    privacyNotice:
+      'AUS AUTO SPARES PTY LTD handles personal and vehicle enquiry data strictly in accordance with the Australian Privacy Principles (APPs) under the Privacy Act 1988 (Cth).',
+  },
+  assets: {
+    hero: '/images/hero-workshop-spares.webp',
+    serviceFiltration: '/images/categories/service-filtration.webp',
+    brakes: '/images/categories/brakes.webp',
+    engineCooling: '/images/categories/engine-drivetrain-cooling.webp',
+    suspension4x4: '/images/categories/4x4-touring-towing.webp',
+    batteriesElectrical: '/images/categories/batteries-auto-electrical.webp',
+  },
+} as const;

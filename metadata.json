@@ -1,0 +1,6 @@
+{
+  "name": "AU AUTO SPARES DIRECT",
+  "description": "Australia's direct source for precision car spare parts, engine service kits, brakes, suspension, and 4x4 upgrades with verified vehicle fitment across 520+ consolidated SKUs. Operated by AUS AUTO SPARES PTY LTD (ABN 43 649 658 579).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

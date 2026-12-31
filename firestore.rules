@@ -1,0 +1,430 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() && request.auth.token.email == 'mbamimbacham65@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() ||
+        (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isAllowedPaymentMethod(pm) {
+      return pm in ['bank_transfer', 'btc', 'usdt_trc20', 'usdt_erc20', 'zip_money', 'afterpay', 'whatsapp'];
+    }
+
+    function isAllowedOrderStatus(st) {
+      return st in [
+        'Awaiting Payment',
+        'Payment Verified',
+        'Picking at Burton SA Hub',
+        'Dispatched via StarTrack',
+        'Delivered',
+        'Cancelled'
+      ];
+    }
+
+    function isAllowedAuState(st) {
+      return st in ['SA', 'QLD', 'NSW', 'VIC', 'WA', 'TAS', 'ACT', 'NT'];
+    }
+
+    function isValidOrderItems(items) {
+      return items is list
+        && items.size() >= 1
+        && items.size() <= 40
+        && items[0] is map
+        && items[0].sku is string && items[0].sku.size() >= 2 && items[0].sku.size() <= 40
+        && items[0].part_name is string && items[0].part_name.size() >= 2 && items[0].part_name.size() <= 200
+        && items[0].quantity is int && items[0].quantity >= 1 && items[0].quantity <= 50
+        && items[0].unit_price_aud is number && items[0].unit_price_aud > 0;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidStorefrontSettings(data) {
+      return data.keys().hasAll([
+          'salesEmail', 'supportEmail', 'phoneDisplay', 'whatsappNumber', 'businessHours',
+          'eftAccountName', 'eftBsb', 'eftAccountNumber', 'eftPayId',
+          'btcWallet', 'usdtTrc20Wallet', 'usdtErc20Wallet', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'salesEmail', 'supportEmail', 'phoneDisplay', 'whatsappNumber', 'businessHours',
+          'eftAccountName', 'eftBsb', 'eftAccountNumber', 'eftPayId',
+          'btcWallet', 'usdtTrc20Wallet', 'usdtErc20Wallet', 'updatedAt', 'updatedBy'
+        ])
+        && data.salesEmail is string && data.salesEmail.size() >= 5 && data.salesEmail.size() <= 160
+        && data.supportEmail is string && data.supportEmail.size() >= 5 && data.supportEmail.size() <= 160
+        && data.phoneDisplay is string && data.phoneDisplay.size() >= 6 && data.phoneDisplay.size() <= 32
+        && data.whatsappNumber is string && data.whatsappNumber.size() >= 8 && data.whatsappNumber.size() <= 24
+        && data.businessHours is string && data.businessHours.size() >= 4 && data.businessHours.size() <= 120
+        && data.eftAccountName is string && data.eftAccountName.size() >= 2 && data.eftAccountName.size() <= 100
+        && data.eftBsb is string && data.eftBsb.size() >= 6 && data.eftBsb.size() <= 16
+        && data.eftAccountNumber is string && data.eftAccountNumber.size() >= 4 && data.eftAccountNumber.size() <= 32
+        && data.eftPayId is string && data.eftPayId.size() >= 4 && data.eftPayId.size() <= 160
+        && data.btcWallet is string && data.btcWallet.size() >= 10 && data.btcWallet.size() <= 128
+        && data.usdtTrc20Wallet is string && data.usdtTrc20Wallet.size() >= 10 && data.usdtTrc20Wallet.size() <= 128
+        && data.usdtErc20Wallet is string && data.usdtErc20Wallet.size() >= 10 && data.usdtErc20Wallet.size() <= 128
+        && data.updatedAt is timestamp
+        && data.updatedBy is string && data.updatedBy.size() >= 3 && data.updatedBy.size() <= 160;
+    }
+
+    function isValidOrderPrivate(data, orderRef) {
+      return data.keys().hasAll([
+          'order_ref', 'status', 'payment_method', 'customer_name', 'customer_email',
+          'customer_phone', 'shipping_address', 'suburb', 'state', 'postcode', 'items',
+          'subtotal_aud', 'crypto_discount_aud', 'shipping_aud', 'gst_included_aud',
+          'total_aud', 'has_dangerous_goods', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'order_ref', 'status', 'payment_method', 'customer_name', 'customer_email',
+          'customer_phone', 'shipping_address', 'suburb', 'state', 'postcode', 'vehicle_summary',
+          'items', 'subtotal_aud', 'crypto_discount_aud', 'shipping_aud', 'gst_included_aud',
+          'total_aud', 'has_dangerous_goods', 'courier_tracking', 'admin_notes', 'createdAt', 'updatedAt'
+        ])
+        && data.order_ref is string && data.order_ref == orderRef && data.order_ref.matches('^AASD-[0-9]{8}-[0-9]{4}$')
+        && isAllowedOrderStatus(data.status)
+        && isAllowedPaymentMethod(data.payment_method)
+        && data.customer_name is string && data.customer_name.size() >= 2 && data.customer_name.size() <= 100
+        && data.customer_email is string && data.customer_email.size() >= 5 && data.customer_email.size() <= 160
+        && data.customer_phone is string && data.customer_phone.size() >= 8 && data.customer_phone.size() <= 32
+        && data.shipping_address is string && data.shipping_address.size() >= 5 && data.shipping_address.size() <= 200
+        && data.suburb is string && data.suburb.size() >= 2 && data.suburb.size() <= 80
+        && isAllowedAuState(data.state)
+        && data.postcode is string && data.postcode.matches('^[0-9]{4}$')
+        && (!('vehicle_summary' in data) || (data.vehicle_summary is string && data.vehicle_summary.size() <= 180))
+        && (!('courier_tracking' in data) || (data.courier_tracking is string && data.courier_tracking.size() <= 80))
+        && (!('admin_notes' in data) || (data.admin_notes is string && data.admin_notes.size() <= 500))
+        && isValidOrderItems(data.items)
+        && data.subtotal_aud is number && data.subtotal_aud > 0
+        && data.crypto_discount_aud is number && data.crypto_discount_aud >= 0
+        && data.shipping_aud is number && data.shipping_aud >= 0
+        && data.gst_included_aud is number && data.gst_included_aud >= 0
+        && data.total_aud is number && data.total_aud > 0
+        && data.has_dangerous_goods is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderLookup(data, orderRef) {
+      return data.keys().hasAll([
+          'order_ref', 'status', 'payment_method', 'destination', 'items',
+          'subtotal_aud', 'crypto_discount_aud', 'shipping_aud', 'gst_included_aud',
+          'total_aud', 'has_dangerous_goods', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'order_ref', 'status', 'payment_method', 'destination', 'vehicle_summary', 'items',
+          'subtotal_aud', 'crypto_discount_aud', 'shipping_aud', 'gst_included_aud',
+          'total_aud', 'has_dangerous_goods', 'courier_tracking', 'createdAt', 'updatedAt'
+        ])
+        && data.order_ref is string && data.order_ref == orderRef && data.order_ref.matches('^AASD-[0-9]{8}-[0-9]{4}$')
+        && isAllowedOrderStatus(data.status)
+        && isAllowedPaymentMethod(data.payment_method)
+        && data.destination is string && data.destination.size() >= 4 && data.destination.size() <= 100
+        && (!('vehicle_summary' in data) || (data.vehicle_summary is string && data.vehicle_summary.size() <= 180))
+        && (!('courier_tracking' in data) || (data.courier_tracking is string && data.courier_tracking.size() <= 80))
+        && isValidOrderItems(data.items)
+        && data.subtotal_aud is number && data.subtotal_aud > 0
+        && data.crypto_discount_aud is number && data.crypto_discount_aud >= 0
+        && data.shipping_aud is number && data.shipping_aud >= 0
+        && data.gst_included_aud is number && data.gst_included_aud >= 0
+        && data.total_aud is number && data.total_aud > 0
+        && data.has_dangerous_goods is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEnquiry(data, ticketId) {
+      return data.keys().hasAll(['ticket_id', 'name', 'email', 'subject', 'message', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'ticket_id', 'name', 'email', 'phone', 'vin_or_rego', 'vehicle', 'subject', 'message',
+          'status', 'admin_reply', 'repliedAt', 'repliedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.ticket_id is string && data.ticket_id == ticketId && data.ticket_id.matches('^ENQ-[0-9]{6}$')
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && (!('phone' in data) || (data.phone is string && data.phone.size() <= 32))
+        && (!('vin_or_rego' in data) || (data.vin_or_rego is string && data.vin_or_rego.size() <= 40))
+        && (!('vehicle' in data) || (data.vehicle is string && data.vehicle.size() <= 140))
+        && data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 120
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 2000
+        && data.status in ['New', 'In Progress', 'Resolved']
+        && (!('admin_reply' in data) || (data.admin_reply is string && data.admin_reply.size() <= 2000))
+        && (!('repliedAt' in data) || data.repliedAt is timestamp)
+        && (!('repliedBy' in data) || (data.repliedBy is string && data.repliedBy.size() <= 160))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWholesale(data, appRef) {
+      return data.keys().hasAll(['application_ref', 'business_name', 'abn', 'contact_name', 'email', 'phone', 'state', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'application_ref', 'business_name', 'abn', 'contact_name', 'email', 'phone', 'state',
+          'workshop_type', 'monthly_spend', 'notes', 'status', 'admin_reply', 'repliedAt', 'repliedBy',
+          'createdAt', 'updatedAt'
+        ])
+        && data.application_ref is string && data.application_ref == appRef && data.application_ref.matches('^TRD-[0-9]{6}$')
+        && data.business_name is string && data.business_name.size() >= 2 && data.business_name.size() <= 140
+        && data.abn is string && data.abn.matches('^[0-9]{11}$')
+        && data.contact_name is string && data.contact_name.size() >= 2 && data.contact_name.size() <= 100
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 32
+        && isAllowedAuState(data.state)
+        && (!('workshop_type' in data) || (data.workshop_type is string && data.workshop_type.size() <= 80))
+        && (!('monthly_spend' in data) || (data.monthly_spend is string && data.monthly_spend.size() <= 60))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 1500))
+        && data.status in ['Pending Review', 'Approved Trade', 'Declined']
+        && (!('admin_reply' in data) || (data.admin_reply is string && data.admin_reply.size() <= 2000))
+        && (!('repliedAt' in data) || data.repliedAt is timestamp)
+        && (!('repliedBy' in data) || (data.repliedBy is string && data.repliedBy.size() <= 160))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProductStock(data, sku) {
+      return data.keys().hasAll(['sku', 'in_stock', 'stock_qty', 'is_public', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['sku', 'in_stock', 'stock_qty', 'price_aud', 'restock_note', 'is_public', 'updatedAt', 'updatedBy'])
+        && data.sku is string && data.sku == sku && data.sku.size() >= 2 && data.sku.size() <= 40 && data.sku.matches('^[A-Z0-9\\-]+$')
+        && data.in_stock is bool
+        && data.stock_qty is int && data.stock_qty >= 0 && data.stock_qty <= 99999
+        && (!('price_aud' in data) || (data.price_aud is number && data.price_aud > 0 && data.price_aud <= 100000))
+        && (!('restock_note' in data) || (data.restock_note is string && data.restock_note.size() <= 160))
+        && data.is_public is bool && data.is_public == true
+        && data.updatedAt is timestamp
+        && data.updatedBy is string && data.updatedBy.size() >= 3 && data.updatedBy.size() <= 160;
+    }
+
+    function isValidPaymentProof(data, orderRef) {
+      return data.keys().hasAll(['order_ref', 'payment_method', 'reference_code', 'amount_sent', 'status', 'createdAt'])
+        && data.keys().hasOnly(['order_ref', 'payment_method', 'reference_code', 'sender_label', 'amount_sent', 'notes', 'status', 'createdAt'])
+        && data.order_ref is string && data.order_ref == orderRef && data.order_ref.matches('^AASD-[0-9]{8}-[0-9]{4}$')
+        && isAllowedPaymentMethod(data.payment_method)
+        && data.reference_code is string && data.reference_code.size() >= 4 && data.reference_code.size() <= 160
+        && (!('sender_label' in data) || (data.sender_label is string && data.sender_label.size() <= 120))
+        && data.amount_sent is string && data.amount_sent.size() >= 1 && data.amount_sent.size() <= 60
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 400))
+        && data.status in ['Submitted', 'Verified', 'Needs Check']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCustomerProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'saved_vehicles', 'saved_order_refs', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'saved_vehicles', 'saved_order_refs',
+          'default_suburb', 'default_state', 'default_postcode', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == uid && data.uid.size() >= 4 && data.uid.size() <= 128
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 100))
+        && data.saved_vehicles is list && data.saved_vehicles.size() <= 12
+        && data.saved_order_refs is list && data.saved_order_refs.size() <= 50
+        && (!('default_suburb' in data) || (data.default_suburb is string && data.default_suburb.size() <= 80))
+        && (!('default_state' in data) || isAllowedAuState(data.default_state))
+        && (!('default_postcode' in data) || (data.default_postcode is string && data.default_postcode.matches('^[0-9]{4}$')))
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Public Storefront Settings (live phone, WhatsApp, BSB/PayID, crypto wallets)
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'storefront';
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isSignedIn()
+        && settingId == 'storefront'
+        && isValidStorefrontSettings(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && settingId == 'storefront'
+        && isValidStorefrontSettings(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    // 2. Private Orders (Full PII — Strictly Admin-only read/list/update)
+    match /orders/{orderRef} {
+      allow get: if isSignedIn() && isValidId(orderRef) && isAdmin();
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isValidId(orderRef)
+        && isValidOrderPrivate(incoming(), orderRef)
+        && incoming().status == 'Awaiting Payment'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && !('admin_notes' in incoming())
+        && !('courier_tracking' in incoming())
+        && existsAfter(/databases/$(database)/documents/order_lookups/$(orderRef));
+      allow update: if isSignedIn()
+        && isValidId(orderRef)
+        && isValidOrderPrivate(incoming(), orderRef)
+        && incoming().order_ref == existing().order_ref
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'courier_tracking', 'admin_notes', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isSignedIn() && isValidId(orderRef) && isAdmin();
+    }
+
+    // 3. PII-Free Public Order Lookups (Split Collection — Single-Doc Get by Exact Ref Only)
+    match /order_lookups/{orderRef} {
+      allow get: if isValidId(orderRef) && orderRef.matches('^AASD-[0-9]{8}-[0-9]{4}$');
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isValidId(orderRef)
+        && isValidOrderLookup(incoming(), orderRef)
+        && incoming().status == 'Awaiting Payment'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && !('courier_tracking' in incoming())
+        && existsAfter(/databases/$(database)/documents/orders/$(orderRef));
+      allow update: if isSignedIn()
+        && isValidId(orderRef)
+        && isValidOrderLookup(incoming(), orderRef)
+        && incoming().order_ref == existing().order_ref
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'courier_tracking', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isSignedIn() && isValidId(orderRef) && isAdmin();
+    }
+
+    // 4. Customer Contact / VIN Enquiries (PII — Strictly Admin-only read/list/update/reply)
+    match /enquiries/{ticketId} {
+      allow get: if isSignedIn() && isValidId(ticketId) && isAdmin();
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isValidId(ticketId)
+        && isValidEnquiry(incoming(), ticketId)
+        && incoming().status == 'New'
+        && !('admin_reply' in incoming())
+        && !('repliedAt' in incoming())
+        && !('repliedBy' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(ticketId)
+        && isValidEnquiry(incoming(), ticketId)
+        && incoming().ticket_id == existing().ticket_id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'admin_reply', 'repliedAt', 'repliedBy', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isSignedIn() && isValidId(ticketId) && isAdmin();
+    }
+
+    // 5. Wholesale / Trade Workshop Applications (PII — Strictly Admin-only read/list/update/reply)
+    match /wholesale_applications/{appRef} {
+      allow get: if isSignedIn() && isValidId(appRef) && isAdmin();
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isValidId(appRef)
+        && isValidWholesale(incoming(), appRef)
+        && incoming().status == 'Pending Review'
+        && !('admin_reply' in incoming())
+        && !('repliedAt' in incoming())
+        && !('repliedBy' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(appRef)
+        && isValidWholesale(incoming(), appRef)
+        && incoming().application_ref == existing().application_ref
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'admin_reply', 'repliedAt', 'repliedBy', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isSignedIn() && isValidId(appRef) && isAdmin();
+    }
+
+    // 6. Live Product Stock Overrides (PII-Free Public Availability; Admin-Only Mutations)
+    match /product_stock/{sku} {
+      allow get: if isValidId(sku);
+      allow list: if existing().is_public == true;
+      allow create: if isSignedIn()
+        && isValidId(sku)
+        && isValidProductStock(incoming(), sku)
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isSignedIn()
+        && isValidId(sku)
+        && isValidProductStock(incoming(), sku)
+        && incoming().sku == existing().sku
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['in_stock', 'stock_qty', 'price_aud', 'restock_note', 'is_public', 'updatedAt', 'updatedBy'])
+        && isAdmin();
+      allow delete: if isSignedIn() && isValidId(sku) && isAdmin();
+    }
+
+    // 7. Customer-Submitted Payment Proofs / Crypto TXIDs (Create for existing order only; Admin-only read/verify)
+    match /payment_proofs/{orderRef} {
+      allow get: if isSignedIn() && isValidId(orderRef) && isAdmin();
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isValidId(orderRef)
+        && isValidPaymentProof(incoming(), orderRef)
+        && incoming().status == 'Submitted'
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/order_lookups/$(orderRef));
+      allow update: if isSignedIn()
+        && isValidId(orderRef)
+        && isValidPaymentProof(incoming(), orderRef)
+        && incoming().order_ref == existing().order_ref
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes'])
+        && isAdmin();
+      allow delete: if isSignedIn() && isValidId(orderRef) && isAdmin();
+    }
+
+    // 8. Authenticated Customer Profiles (Saved Multi-Vehicle Garage & Linked Orders — Owner-Only)
+    match /customer_profiles/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(uid)
+        && request.auth.uid == uid
+        && isValidCustomerProfile(incoming(), uid)
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidId(uid)
+        && request.auth.uid == uid
+        && isValidCustomerProfile(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time;
+      allow delete: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+    }
+
+    // 9. Trusted Admin Role Collection
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && (request.auth.uid == uid || isAdmin());
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(uid)
+        && incoming().keys().hasAll(['email', 'role', 'createdAt'])
+        && incoming().keys().hasOnly(['email', 'role', 'createdAt'])
+        && incoming().email is string && incoming().email.size() >= 5 && incoming().email.size() <= 160
+        && incoming().role == 'admin'
+        && incoming().createdAt == request.time
+        && isAdmin();
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(uid) && isAdmin();
+    }
+  }
+}

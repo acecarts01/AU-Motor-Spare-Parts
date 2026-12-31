@@ -1,0 +1,328 @@
+{
+  "entities": {
+    "StorefrontSettings": {
+      "title": "StorefrontSettings",
+      "description": "Live editable business contact, bank EFT/PayID, and cryptocurrency wallet settings displayed on the storefront and checkout.",
+      "type": "object",
+      "properties": {
+        "salesEmail": { "type": "string", "maxLength": 160 },
+        "supportEmail": { "type": "string", "maxLength": 160 },
+        "phoneDisplay": { "type": "string", "maxLength": 32 },
+        "whatsappNumber": { "type": "string", "maxLength": 24, "pattern": "^\\+?[0-9 ]{8,20}$" },
+        "businessHours": { "type": "string", "maxLength": 120 },
+        "eftAccountName": { "type": "string", "maxLength": 100 },
+        "eftBsb": { "type": "string", "maxLength": 16 },
+        "eftAccountNumber": { "type": "string", "maxLength": 32 },
+        "eftPayId": { "type": "string", "maxLength": 160 },
+        "btcWallet": { "type": "string", "maxLength": 128 },
+        "usdtTrc20Wallet": { "type": "string", "maxLength": 128 },
+        "usdtErc20Wallet": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 160 }
+      },
+      "required": [
+        "salesEmail",
+        "supportEmail",
+        "phoneDisplay",
+        "whatsappNumber",
+        "businessHours",
+        "eftAccountName",
+        "eftBsb",
+        "eftAccountNumber",
+        "eftPayId",
+        "btcWallet",
+        "usdtTrc20Wallet",
+        "usdtErc20Wallet",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "OrderPrivateRecord": {
+      "title": "OrderPrivateRecord",
+      "description": "Full customer order containing PII (name, email, phone, physical delivery address). Strictly Admin-only read/update.",
+      "type": "object",
+      "properties": {
+        "order_ref": { "type": "string", "maxLength": 32, "pattern": "^AASD-[0-9]{8}-[0-9]{4}$" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Awaiting Payment",
+            "Payment Verified",
+            "Picking at Burton SA Hub",
+            "Dispatched via StarTrack",
+            "Delivered",
+            "Cancelled"
+          ]
+        },
+        "payment_method": {
+          "type": "string",
+          "enum": [
+            "bank_transfer",
+            "btc",
+            "usdt_trc20",
+            "usdt_erc20",
+            "zip_money",
+            "afterpay",
+            "whatsapp"
+          ]
+        },
+        "customer_name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "customer_email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "customer_phone": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "shipping_address": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "suburb": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "state": { "type": "string", "enum": ["SA", "QLD", "NSW", "VIC", "WA", "TAS", "ACT", "NT"] },
+        "postcode": { "type": "string", "pattern": "^[0-9]{4}$", "maxLength": 4 },
+        "vehicle_summary": { "type": "string", "maxLength": 180 },
+        "items": { "type": "array", "description": "Bounded list of up to 40 ordered part line items" },
+        "subtotal_aud": { "type": "number" },
+        "crypto_discount_aud": { "type": "number" },
+        "shipping_aud": { "type": "number" },
+        "gst_included_aud": { "type": "number" },
+        "total_aud": { "type": "number" },
+        "has_dangerous_goods": { "type": "boolean" },
+        "courier_tracking": { "type": "string", "maxLength": 80 },
+        "admin_notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "order_ref",
+        "status",
+        "payment_method",
+        "customer_name",
+        "customer_email",
+        "customer_phone",
+        "shipping_address",
+        "suburb",
+        "state",
+        "postcode",
+        "items",
+        "subtotal_aud",
+        "crypto_discount_aud",
+        "shipping_aud",
+        "gst_included_aud",
+        "total_aud",
+        "has_dangerous_goods",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderPublicLookup": {
+      "title": "OrderPublicLookup",
+      "description": "PII-free public tracking projection split from OrderPrivateRecord so buyers can track by exact order_ref without exposing personal details.",
+      "type": "object",
+      "properties": {
+        "order_ref": { "type": "string", "maxLength": 32, "pattern": "^AASD-[0-9]{8}-[0-9]{4}$" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Awaiting Payment",
+            "Payment Verified",
+            "Picking at Burton SA Hub",
+            "Dispatched via StarTrack",
+            "Delivered",
+            "Cancelled"
+          ]
+        },
+        "payment_method": {
+          "type": "string",
+          "enum": [
+            "bank_transfer",
+            "btc",
+            "usdt_trc20",
+            "usdt_erc20",
+            "zip_money",
+            "afterpay",
+            "whatsapp"
+          ]
+        },
+        "destination": { "type": "string", "maxLength": 100 },
+        "vehicle_summary": { "type": "string", "maxLength": 180 },
+        "items": { "type": "array", "description": "Bounded list of up to 40 ordered part items" },
+        "subtotal_aud": { "type": "number" },
+        "crypto_discount_aud": { "type": "number" },
+        "shipping_aud": { "type": "number" },
+        "gst_included_aud": { "type": "number" },
+        "total_aud": { "type": "number" },
+        "has_dangerous_goods": { "type": "boolean" },
+        "courier_tracking": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "order_ref",
+        "status",
+        "payment_method",
+        "destination",
+        "items",
+        "subtotal_aud",
+        "crypto_discount_aud",
+        "shipping_aud",
+        "gst_included_aud",
+        "total_aud",
+        "has_dangerous_goods",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactEnquiry": {
+      "title": "ContactEnquiry",
+      "description": "Customer VIN/Rego fitment enquiry submitted from the Contact page. Strictly Admin-only read/update.",
+      "type": "object",
+      "properties": {
+        "ticket_id": { "type": "string", "maxLength": 24, "pattern": "^ENQ-[0-9]{6}$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "vin_or_rego": { "type": "string", "maxLength": 40 },
+        "vehicle": { "type": "string", "maxLength": 140 },
+        "subject": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["New", "In Progress", "Resolved"] },
+        "admin_reply": { "type": "string", "maxLength": 2000 },
+        "repliedAt": { "type": "string", "format": "date-time" },
+        "repliedBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticket_id", "name", "email", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "WholesaleApplication": {
+      "title": "WholesaleApplication",
+      "description": "Trade workshop ABN account application submitted from Wholesale page. Strictly Admin-only read/update.",
+      "type": "object",
+      "properties": {
+        "application_ref": { "type": "string", "maxLength": 24, "pattern": "^TRD-[0-9]{6}$" },
+        "business_name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "abn": { "type": "string", "pattern": "^[0-9]{11}$", "maxLength": 11 },
+        "contact_name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "state": { "type": "string", "enum": ["SA", "QLD", "NSW", "VIC", "WA", "TAS", "ACT", "NT"] },
+        "workshop_type": { "type": "string", "maxLength": 80 },
+        "monthly_spend": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["Pending Review", "Approved Trade", "Declined"] },
+        "admin_reply": { "type": "string", "maxLength": 2000 },
+        "repliedAt": { "type": "string", "format": "date-time" },
+        "repliedBy": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "application_ref",
+        "business_name",
+        "abn",
+        "contact_name",
+        "email",
+        "phone",
+        "state",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductStockOverride": {
+      "title": "ProductStockOverride",
+      "description": "Persisted live warehouse stock availability, quantity, optional AUD price override, and restock note per consolidated SKU.",
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "in_stock": { "type": "boolean" },
+        "stock_qty": { "type": "integer" },
+        "price_aud": { "type": "number" },
+        "restock_note": { "type": "string", "maxLength": 160 },
+        "is_public": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["sku", "in_stock", "stock_qty", "is_public", "updatedAt", "updatedBy"]
+    },
+    "PaymentProof": {
+      "title": "PaymentProof",
+      "description": "Customer-submitted bank transfer OSKO remittance reference or cryptocurrency blockchain TXID for fast admin verification.",
+      "type": "object",
+      "properties": {
+        "order_ref": { "type": "string", "maxLength": 32, "pattern": "^AASD-[0-9]{8}-[0-9]{4}$" },
+        "payment_method": {
+          "type": "string",
+          "enum": ["bank_transfer", "btc", "usdt_trc20", "usdt_erc20", "zip_money", "afterpay", "whatsapp"]
+        },
+        "reference_code": { "type": "string", "minLength": 4, "maxLength": 160 },
+        "sender_label": { "type": "string", "maxLength": 120 },
+        "amount_sent": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["Submitted", "Verified", "Needs Check"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["order_ref", "payment_method", "reference_code", "amount_sent", "status", "createdAt"]
+    },
+    "CustomerProfile": {
+      "title": "CustomerProfile",
+      "description": "Authenticated customer saved multi-vehicle garage, linked order references, and default AU delivery postcode.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "saved_vehicles": { "type": "array", "description": "Up to 12 saved Australian vehicles" },
+        "saved_order_refs": { "type": "array", "description": "Up to 50 linked AASD order references" },
+        "default_suburb": { "type": "string", "maxLength": 80 },
+        "default_state": { "type": "string", "enum": ["SA", "QLD", "NSW", "VIC", "WA", "TAS", "ACT", "NT"] },
+        "default_postcode": { "type": "string", "pattern": "^[0-9]{4}$", "maxLength": 4 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "saved_vehicles", "saved_order_refs", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Trusted admin role assignment documents keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StorefrontSettings" },
+      "description": "Publicly readable storefront contact, bank EFT/PayID, and crypto wallet config; Admin-only write."
+    },
+    "/orders/{orderRef}": {
+      "schema": { "$ref": "#/entities/OrderPrivateRecord" },
+      "description": "Full customer orders containing PII. Public atomic create with OrderPublicLookup; strictly Admin-only read/list/update/delete."
+    },
+    "/order_lookups/{orderRef}": {
+      "schema": { "$ref": "#/entities/OrderPublicLookup" },
+      "description": "PII-free public tracking projection accessible via single-doc get by exact order_ref; Admin-only list/update/delete."
+    },
+    "/enquiries/{ticketId}": {
+      "schema": { "$ref": "#/entities/ContactEnquiry" },
+      "description": "Customer VIN/Rego enquiries. Public create; strictly Admin-only read/list/update/delete."
+    },
+    "/wholesale_applications/{appRef}": {
+      "schema": { "$ref": "#/entities/WholesaleApplication" },
+      "description": "Australian trade workshop ABN applications. Public create; strictly Admin-only read/list/update/delete."
+    },
+    "/product_stock/{sku}": {
+      "schema": { "$ref": "#/entities/ProductStockOverride" },
+      "description": "PII-free live product stock overrides (in_stock, stock_qty, optional price_aud & restock_note). Public read where is_public == true; strictly Admin-only write."
+    },
+    "/payment_proofs/{orderRef}": {
+      "schema": { "$ref": "#/entities/PaymentProof" },
+      "description": "Buyer-submitted OSKO reference or crypto TXID keyed by existing orderRef. Create-only by buyer; strictly Admin-only read/update."
+    },
+    "/customer_profiles/{uid}": {
+      "schema": { "$ref": "#/entities/CustomerProfile" },
+      "description": "Authenticated customer saved garage vehicles, linked order refs, and default postcode. Owner-only read/write."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Trusted Admin UIDs managed exclusively by existing verified admins."
+    }
+  }
+}
