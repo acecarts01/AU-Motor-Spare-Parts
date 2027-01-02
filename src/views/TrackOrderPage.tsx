@@ -95,6 +95,7 @@ export function TrackOrderPage() {
 
   useEffect(() => {
     if (initialRef) {
+      setOrderRefInput(initialRef);
       lookupOrder(initialRef);
     }
   }, [initialRef]);

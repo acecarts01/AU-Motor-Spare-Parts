@@ -9,6 +9,7 @@ import { CATEGORIES } from '../data/categories';
 import { TRUSTPILOT_SUMMARY } from '../data/reviews';
 import { SITE_CONFIG } from '../data/siteConfig';
 import { applySeoMetadata } from '../lib/seo';
+import type { PageSeo } from '../lib/pageSeoTypes';
 
 const POPULAR_AU_VEHICLES = [
   { label: 'Toyota HiLux 2.8L (1GD-FTV)', vehicleId: 'TOY-HIL-1GD', year: 2021 },
@@ -21,18 +22,17 @@ const POPULAR_AU_VEHICLES = [
   { label: 'Hyundai i30 2.0L (G4NA)', vehicleId: 'HYU-I30-G4NA', year: 2021 },
 ];
 
-export function HomePage() {
+export function HomePage({ seo }: { seo?: PageSeo }) {
   const { navigate, activeVehicle, activeVehicleLabel, selectVehicle } = useStore();
   const stats = useMemo(() => getCatalogStats(), []);
 
   useEffect(() => {
     applySeoMetadata({
-      title: 'AU AUTO SPARES DIRECT — Car Spare Parts Australia & 4x4 Upgrades',
-      description:
-        'Shop 520+ precision car spare parts in Australia with verified Year, Make, Model & Engine fitment. Operated by an ABN-verified Australian proprietary company.',
+      title: seo?.title ?? 'AU AUTO SPARES DIRECT — Car Spare Parts Australia & 4x4 Upgrades',
+      description: seo?.description ?? 'Car spare parts online in Australia with verified vehicle fitment.',
       canonicalPath: '/',
     });
-  }, []);
+  }, [seo]);
 
   const featuredProducts = useMemo(() => {
     const matched = queryCatalog({
@@ -73,11 +73,11 @@ export function HomePage() {
             </div>
 
             <h1 className="mt-4 font-display text-[clamp(2.1rem,4vw,3.35rem)] font-bold leading-[1.08] tracking-tight text-white drop-shadow-lg">
-              Precision car spare parts engineered for Australian roads.
+              {seo?.h1 ?? 'Precision car spare parts engineered for Australian roads.'}
             </h1>
 
             <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-200">
-              Verify exact OEM fitment across {stats.totalSkus} consolidated SKUs and{' '}
+              Your online car parts store for auto car spare parts, Japanese car parts and Ford spare parts. Verify exact OEM fitment across {stats.totalSkus} consolidated SKUs and{' '}
               {stats.totalFitments.toLocaleString()}+ Australian engine mappings — from Toyota HiLux 1GD-FTV logbook service kits to DBA slotted brakes and 4x4 touring upgrades.
             </p>
 

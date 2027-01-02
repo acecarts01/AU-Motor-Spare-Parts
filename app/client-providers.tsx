@@ -1,6 +1,5 @@
 'use client';
 
-import { Suspense } from 'react';
 import { StoreProvider } from '@/src/context/StoreContext';
 import { AnnouncementBar } from '@/src/components/AnnouncementBar';
 import { Header } from '@/src/components/Header';
@@ -43,10 +42,8 @@ function ShellInner({ children }: { children: React.ReactNode }) {
 
 export function ClientProviders({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={null}>
-      <StoreProvider>
-        <ShellInner>{children}</ShellInner>
-      </StoreProvider>
-    </Suspense>
+    <StoreProvider>
+      <ShellInner>{children}</ShellInner>
+    </StoreProvider>
   );
 }

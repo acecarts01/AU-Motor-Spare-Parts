@@ -26,14 +26,16 @@ import {
 } from '../data/catalog';
 import { CATEGORY_BY_SLUG } from '../data/categories';
 import { SITE_CONFIG } from '../data/siteConfig';
-import { applySeoMetadata, buildProductSchema } from '../lib/seo';
+import { applySeoMetadata } from '../lib/seo';
+import type { PageSeo } from '../lib/pageSeoTypes';
 
 interface ProductDetailPageProps {
   categorySlug: string;
   slug: string;
+  seo?: PageSeo;
 }
 
-export function ProductDetailPage({ categorySlug, slug }: ProductDetailPageProps) {
+export function ProductDetailPage({ categorySlug, slug, seo }: ProductDetailPageProps) {
   const {
     navigate,
     activeVehicle,
@@ -80,14 +82,12 @@ export function ProductDetailPage({ categorySlug, slug }: ProductDetailPageProps
   useEffect(() => {
     if (!product) return;
     const canonicalPath = `/parts/${product.category_slug}/${product.slug}`;
-    const canonicalUrl = `${SITE_CONFIG.canonicalBase}${canonicalPath}`;
     applySeoMetadata({
-      title: `${product.brand} ${product.part_name} (${product.sku}) — AU AUTO SPARES DIRECT`,
-      description: `${product.brand} ${product.part_name} | OEM ${product.oem_number} | $${product.price_aud.toFixed(2)} AUD incl. GST. Verified fitment across ${compatibilityRows.length} Australian vehicle variants.`,
+      title: seo?.title ?? `${product.brand} ${product.part_name} (${product.sku}) — AU AUTO SPARES DIRECT`,
+      description: seo?.description ?? `${product.brand} ${product.part_name} | OEM ${product.oem_number} | $${product.price_aud.toFixed(2)} AUD incl. GST. Verified fitment across ${compatibilityRows.length} Australian vehicle variants.`,
       canonicalPath,
-      jsonLd: [buildProductSchema(product, canonicalUrl)],
     });
-  }, [product, compatibilityRows.length]);
+  }, [product, compatibilityRows.length, seo]);
 
   if (!product) {
     return (
@@ -198,6 +198,7 @@ export function ProductDetailPage({ categorySlug, slug }: ProductDetailPageProps
           <h1 className="mt-2 font-display text-2xl font-bold leading-tight tracking-tight text-slate-900 sm:text-3xl">
             {product.part_name}
           </h1>
+          {seo?.intro && <p className="mt-2 text-sm leading-relaxed text-slate-600">{seo.intro}</p>}
 
           {/* Active Vehicle Fitment Status */}
           <div className="mt-5">

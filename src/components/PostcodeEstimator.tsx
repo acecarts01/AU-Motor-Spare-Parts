@@ -15,15 +15,17 @@ export function PostcodeEstimator({
   dangerousGoods,
   bulkyFreight,
 }: PostcodeEstimatorProps) {
-  const [postcode, setPostcode] = useState<string>(() => {
-    try {
-      return window.localStorage.getItem(POSTCODE_STORAGE_KEY) || '';
-    } catch {
-      return '';
-    }
-  });
+  const [postcode, setPostcode] = useState('');
   const [estimate, setEstimate] = useState<PostcodeDeliveryEstimate | null>(null);
   const [invalidInput, setInvalidInput] = useState(false);
+
+  useEffect(() => {
+    try {
+      setPostcode(window.localStorage.getItem(POSTCODE_STORAGE_KEY) || '');
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   useEffect(() => {
     if (postcode.length === 4) {

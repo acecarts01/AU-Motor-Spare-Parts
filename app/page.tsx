@@ -1,13 +1,13 @@
 import type { Metadata } from 'next';
+import { HOME_SEO } from '@/src/lib/pageSeo';
 import { HomePageClient } from './home-client';
 
 export const metadata: Metadata = {
-  title: 'Toyota Spare Parts Near Me | Car Parts Store Near Me — AU Auto Spares Direct',
-  description:
-    'Shop auto car spare parts, Japanese car parts, Ford spare parts and more. Free shipping over $199. Trusted by 1,240+ customers. AU Auto Spares Direct — your Australian car parts store.',
+  title: HOME_SEO.title,
+  description: HOME_SEO.description,
   alternates: { canonical: '/' },
 };
 
 export default function HomePage() {
-  return <HomePageClient />;
+  return <HomePageClient seo={HOME_SEO} />;
 }

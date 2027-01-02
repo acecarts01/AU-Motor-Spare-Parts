@@ -6,9 +6,11 @@ import { useStore } from '../context/StoreContext';
 import { ALL_PRODUCTS, queryCatalog } from '../data/catalog';
 import { CATEGORIES, CATEGORY_BY_SLUG } from '../data/categories';
 import { applySeoMetadata } from '../lib/seo';
+import type { PageSeo } from '../lib/pageSeoTypes';
 
 interface ShopPageProps {
   categorySlug?: string;
+  seo?: PageSeo;
 }
 
 type AvailabilityFilter = 'all' | 'in-stock' | 'out-of-stock';
@@ -24,7 +26,7 @@ const PRICE_PRESETS: Array<{ id: PricePreset; label: string }> = [
   { id: 'over-500', label: '$500+' },
 ];
 
-export function ShopPage({ categorySlug }: ShopPageProps) {
+export function ShopPage({ categorySlug, seo }: ShopPageProps) {
   const {
     activeVehicle,
     activeVehicleLabel,
@@ -67,15 +69,19 @@ export function ShopPage({ categorySlug }: ShopPageProps) {
   useEffect(() => {
     const canonicalPath = activeCategory ? `/shop/${activeCategory.slug}` : '/shop';
     applySeoMetadata({
-      title: activeCategory
+      title: seo
+        ? seo.title
+        : activeCategory
         ? `${activeCategory.name} Australia — AU AUTO SPARES DIRECT`
         : 'Shop 520+ Car Spare Parts Australia — AU AUTO SPARES DIRECT',
-      description: activeCategory
+      description: seo
+        ? seo.description
+        : activeCategory
         ? `${activeCategory.description} Shop ${activeCategory.targetSkuCount} verified SKUs with nationwide Australian delivery.`
         : 'Browse 520+ consolidated car spare parts, service kits, slotted brakes, batteries, and 4x4 upgrades filtered by your Australian vehicle engine code.',
       canonicalPath,
     });
-  }, [activeCategory]);
+  }, [activeCategory, seo]);
 
   const vehicleScopedProducts = useMemo(
     () =>
@@ -227,11 +233,11 @@ export function ShopPage({ categorySlug }: ShopPageProps) {
         <div className="mt-3 flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              {activeCategory ? activeCategory.name : 'All Automotive Spare Parts'}
+              {seo?.h1 ?? (activeCategory ? activeCategory.name : 'All Automotive Spare Parts')}
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
               {activeCategory
-                ? activeCategory.description
+                ? seo?.intro ?? activeCategory.description
                 : 'Consolidated physical SKU catalog mapped across 68 Australian engine variants. All prices in AUD inclusive of 10% GST.'}
             </p>
           </div>

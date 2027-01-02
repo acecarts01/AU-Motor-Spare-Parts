@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, Suspense, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { PRODUCT_BY_SKU } from '../data/catalog';
 import { SITE_CONFIG } from '../data/siteConfig';
@@ -96,26 +96,28 @@ function safeReadStorage<T>(key: string, fallback: T): T {
   }
 }
 
+// useSearchParams opts its nearest Suspense subtree out of server rendering, so it lives alone here.
+function SearchParamsSync({ onChange }: { onChange: (params: URLSearchParams) => void }) {
+  const params = useSearchParams();
+  useEffect(() => {
+    onChange(new URLSearchParams(params.toString()));
+  }, [params, onChange]);
+  return null;
+}
+
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const nextPathname = usePathname();
-  const nextSearchParams = useSearchParams();
+  const [searchParams, setSearchParams] = useState(() => new URLSearchParams());
+  const [hydrated, setHydrated] = useState(false);
   const router = useRouter();
 
-  const [garage, setGarage] = useState<SavedGarageVehicle[]>(() =>
-    safeReadStorage<SavedGarageVehicle[]>(STORAGE_KEYS.GARAGE, [])
-  );
+  const [garage, setGarage] = useState<SavedGarageVehicle[]>([]);
 
-  const [activeSelection, setActiveSelection] = useState<ActiveVehicleState | null>(() =>
-    safeReadStorage<ActiveVehicleState | null>(STORAGE_KEYS.ACTIVE_VEH, null)
-  );
+  const [activeSelection, setActiveSelection] = useState<ActiveVehicleState | null>(null);
 
-  const [cart, setCart] = useState<CartItem[]>(() =>
-    safeReadStorage<CartItem[]>(STORAGE_KEYS.CART, [])
-  );
+  const [cart, setCart] = useState<CartItem[]>([]);
 
-  const [compareSkus, setCompareSkus] = useState<string[]>(() =>
-    safeReadStorage<string[]>(STORAGE_KEYS.COMPARE, [])
-  );
+  const [compareSkus, setCompareSkus] = useState<string[]>([]);
 
   const [isCartOpen, setCartOpen] = useState(false);
   const [isConciergeOpen, setConciergeOpen] = useState(false);
@@ -170,16 +172,26 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [router]);
 
+  useEffect(() => {
+    setGarage(safeReadStorage<SavedGarageVehicle[]>(STORAGE_KEYS.GARAGE, []));
+    setActiveSelection(safeReadStorage<ActiveVehicleState | null>(STORAGE_KEYS.ACTIVE_VEH, null));
+    setCart(safeReadStorage<CartItem[]>(STORAGE_KEYS.CART, []));
+    setCompareSkus(safeReadStorage<string[]>(STORAGE_KEYS.COMPARE, []));
+    setHydrated(true);
+  }, []);
+
   // Persist localStorage states
   useEffect(() => {
+    if (!hydrated) return;
     try {
       window.localStorage.setItem(STORAGE_KEYS.GARAGE, JSON.stringify(garage));
     } catch {
       // ignore quota errors
     }
-  }, [garage]);
+  }, [garage, hydrated]);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       if (activeSelection) {
         window.localStorage.setItem(STORAGE_KEYS.ACTIVE_VEH, JSON.stringify(activeSelection));
@@ -189,23 +201,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
-  }, [activeSelection]);
+  }, [activeSelection, hydrated]);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       window.localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
     } catch {
       // ignore
     }
-  }, [cart]);
+  }, [cart, hydrated]);
 
   useEffect(() => {
+    if (!hydrated) return;
     try {
       window.localStorage.setItem(STORAGE_KEYS.COMPARE, JSON.stringify(compareSkus));
     } catch {
       // ignore
     }
-  }, [compareSkus]);
+  }, [compareSkus, hydrated]);
 
   const activeVehicle = useMemo(() => {
     if (!activeSelection) return null;
@@ -379,7 +393,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const value: StoreContextValue = {
     pathname: nextPathname,
-    searchParams: nextSearchParams as unknown as URLSearchParams,
+    searchParams,
     navigate,
     activeVehicle,
     activeYear,
@@ -416,7 +430,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     showToast,
   };
 
-  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+  return <StoreContext.Provider value={value}>
+      <Suspense fallback={null}>
+        <SearchParamsSync onChange={setSearchParams} />
+      </Suspense>
+      {children}</StoreContext.Provider>;
 }
 
 export function useStore(): StoreContextValue {

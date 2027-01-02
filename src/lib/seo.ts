@@ -142,7 +142,8 @@ export function applySeoMetadata({ title, description, canonicalPath, jsonLd }: 
   setMeta('name', 'twitter:description', description);
 
   // Strip query parameters to guarantee strict canonical URL hygiene
-  const cleanPath = canonicalPath.split('?')[0] || '/';
+  const bare = canonicalPath.split('?')[0] || '/';
+  const cleanPath = bare.endsWith('/') ? bare : `${bare}/`;
   const canonicalUrl = `${SITE_CONFIG.canonicalBase}${cleanPath.startsWith('/') ? cleanPath : `/${cleanPath}`}`;
 
   let canonicalLink = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');

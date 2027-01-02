@@ -61,6 +61,10 @@ export function PartImage({
 
   return (
     <img
+      // A server-rendered image can fail before React attaches onError; reloading it fires the event again.
+      ref={(el) => {
+        if (el?.complete && el.naturalWidth === 0) el.src = activeSrc;
+      }}
       src={activeSrc}
       alt={alt}
       data-canonical-src={canonicalPartSrc}
