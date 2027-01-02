@@ -1,4 +1,7 @@
+'use client';
+
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { PRODUCT_BY_SKU } from '../data/catalog';
 import { SITE_CONFIG } from '../data/siteConfig';
 import { formatVehicleLabel, VEHICLE_BY_ID } from '../data/vehicles';
@@ -83,6 +86,7 @@ interface StoreContextValue {
 const StoreContext = createContext<StoreContextValue | null>(null);
 
 function safeReadStorage<T>(key: string, fallback: T): T {
+  if (typeof window === 'undefined') return fallback;
   try {
     const raw = window.localStorage.getItem(key);
     if (!raw) return fallback;
@@ -93,10 +97,9 @@ function safeReadStorage<T>(key: string, fallback: T): T {
 }
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [locationState, setLocationState] = useState<{ pathname: string; search: string }>(() => ({
-    pathname: window.location.pathname || '/',
-    search: window.location.search || '',
-  }));
+  const nextPathname = usePathname();
+  const nextSearchParams = useSearchParams();
+  const router = useRouter();
 
   const [garage, setGarage] = useState<SavedGarageVehicle[]>(() =>
     safeReadStorage<SavedGarageVehicle[]>(STORAGE_KEYS.GARAGE, [])
@@ -162,23 +165,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => window.clearTimeout(t);
   }, [toastMessage]);
 
-  useEffect(() => {
-    const handlePop = () => {
-      setLocationState({
-        pathname: window.location.pathname || '/',
-        search: window.location.search || '',
-      });
-    };
-    window.addEventListener('popstate', handlePop);
-    return () => window.removeEventListener('popstate', handlePop);
-  }, []);
-
   const navigate = useCallback((to: string) => {
-    const url = new URL(to, window.location.origin);
-    window.history.pushState({}, '', `${url.pathname}${url.search}${url.hash}`);
-    setLocationState({ pathname: url.pathname, search: url.search });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+    router.push(to);
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [router]);
 
   // Persist localStorage states
   useEffect(() => {
@@ -387,11 +377,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return SITE_CONFIG.commerce.flatShippingFee;
   }, [cartProducts.length, hasBulkyFreight, hasDangerousGoods, cartSubtotal]);
 
-  const searchParams = useMemo(() => new URLSearchParams(locationState.search), [locationState.search]);
-
   const value: StoreContextValue = {
-    pathname: locationState.pathname,
-    searchParams,
+    pathname: nextPathname,
+    searchParams: nextSearchParams as unknown as URLSearchParams,
     navigate,
     activeVehicle,
     activeYear,

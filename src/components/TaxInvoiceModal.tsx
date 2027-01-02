@@ -74,7 +74,7 @@ export function TaxInvoiceModal({
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex h-9 items-center gap-1.5 rounded-md bg-sky-500 px-4 text-xs font-semibold text-white hover:bg-sky-400"
+              className="inline-flex h-9 items-center gap-1.5 rounded-sm bg-amber-500 px-4 text-xs font-semibold text-white hover:bg-amber-400"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
               <span>Print / Save PDF</span>
@@ -116,7 +116,7 @@ export function TaxInvoiceModal({
               <div className="font-display text-2xl font-bold tracking-tight text-slate-900">
                 TAX INVOICE
               </div>
-              <div className="mt-1 font-mono text-sm font-semibold text-sky-700">
+              <div className="mt-1 font-mono text-sm font-semibold text-amber-800">
                 {invoice.order_ref}
               </div>
               <div className="mt-1 text-xs text-slate-600">Date Issued: {formattedDate}</div>

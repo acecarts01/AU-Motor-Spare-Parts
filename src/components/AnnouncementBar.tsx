@@ -89,44 +89,44 @@ export function AnnouncementBar() {
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
       onBlurCapture={() => setPaused(false)}
-      className="no-print border-b border-slate-800 bg-slate-950 text-white"
+      className="no-print border-b border-amber-700 bg-amber-600 text-white"
     >
       <div className="mx-auto flex h-9 max-w-7xl items-center justify-between gap-3 px-3 sm:px-6 lg:px-8">
         <button
           type="button"
           onClick={() => setIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length)}
           aria-label="Previous announcement"
-          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
+          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-amber-200 transition-colors hover:bg-amber-700 hover:text-white"
         >
           <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
 
         <div className="flex min-w-0 flex-1 items-center justify-center gap-2.5 overflow-hidden text-center text-xs">
-          <span className="shrink-0 font-mono text-[11px] font-bold tracking-wider text-sky-400">
+          <span className="shrink-0 font-mono text-[11px] font-bold tracking-wider text-white">
             {slide.eyebrow}
           </span>
-          <span className="hidden text-slate-600 sm:inline" aria-hidden="true">
+          <span className="hidden text-amber-200 sm:inline" aria-hidden="true">
             |
           </span>
-          <p className="truncate text-slate-100">{slide.text}</p>
+          <p className="truncate text-amber-50">{slide.text}</p>
           <a
             href={slide.href}
             onClick={handleCta}
-            className="shrink-0 whitespace-nowrap font-semibold text-sky-400 underline decoration-sky-400/60 underline-offset-4 transition-colors hover:text-white"
+            className="shrink-0 whitespace-nowrap font-semibold text-white underline decoration-white/60 underline-offset-4 transition-colors hover:text-amber-100"
           >
             {slide.ctaLabel} →
           </a>
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <span className="hidden font-mono text-[11px] text-slate-400 tabular-nums sm:inline">
+          <span className="hidden font-mono text-[11px] text-amber-200 tabular-nums sm:inline">
             {index + 1}/{SLIDES.length}
           </span>
           <button
             type="button"
             onClick={() => setIndex((prev) => (prev + 1) % SLIDES.length)}
             aria-label="Next announcement"
-            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-800 hover:text-white"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-amber-200 transition-colors hover:bg-amber-700 hover:text-white"
           >
             <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>

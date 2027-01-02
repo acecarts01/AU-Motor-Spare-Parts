@@ -42,9 +42,9 @@ export function AbnVerificationTrigger({
 
   const triggerStyles =
     variant === 'dark'
-      ? 'inline-flex items-center gap-1.5 text-left font-medium text-sky-400 underline decoration-sky-400/50 underline-offset-4 transition-colors hover:text-sky-300'
+      ? 'inline-flex items-center gap-1.5 text-left font-medium text-amber-400 underline decoration-amber-400/50 underline-offset-4 transition-colors hover:text-amber-300'
       : variant === 'inline'
-        ? 'inline-flex items-center gap-1 align-baseline font-semibold text-sky-700 underline decoration-sky-600/50 underline-offset-2 transition-colors hover:text-sky-900'
+        ? 'inline-flex items-center gap-1 align-baseline font-semibold text-amber-800 underline decoration-amber-700/50 underline-offset-2 transition-colors hover:text-amber-950'
         : 'inline-flex items-center gap-1.5 text-left font-semibold text-emerald-700 underline decoration-emerald-600/50 underline-offset-4 transition-colors hover:text-emerald-900';
 
   return (
@@ -180,7 +180,7 @@ export function AbnVerificationTrigger({
                     href={`https://abr.business.gov.au/ABN/View/${abnDigitsOnly}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 hover:text-sky-900 hover:underline"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 hover:text-amber-950 hover:underline"
                   >
                     <span>Verify on ABR (abr.business.gov.au)</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -188,7 +188,7 @@ export function AbnVerificationTrigger({
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
-                    className="rounded-md bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-600"
+                    className="rounded-sm bg-amber-600 px-4 py-2 text-xs font-semibold text-white hover:bg-amber-700"
                   >
                     Close
                   </button>

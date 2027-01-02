@@ -237,7 +237,7 @@ export function FitmentFinderBar() {
             onClick={() => setMobileExpanded((v) => !v)}
             className="flex min-w-0 flex-1 items-center gap-2 text-left text-xs font-medium text-slate-100"
           >
-            <Car className="h-4 w-4 shrink-0 text-sky-400" aria-hidden="true" />
+            <Car className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
             <span className="truncate">
               {activeVehicleLabel
                 ? `Fitment: ${activeVehicleLabel}`
@@ -257,7 +257,7 @@ export function FitmentFinderBar() {
             <button
               type="button"
               onClick={() => setMobileExpanded((v) => !v)}
-              className="inline-flex items-center gap-1 rounded bg-sky-500 px-2.5 py-1 text-xs font-semibold text-white"
+              className="inline-flex items-center gap-1 rounded bg-amber-500 px-2.5 py-1 text-xs font-semibold text-white"
             >
               <span>{mobileExpanded ? 'Hide' : activeVehicle ? 'Tools' : 'Select'}</span>
               {mobileExpanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -289,7 +289,7 @@ export function FitmentFinderBar() {
                     onClick={() => setMode(tab.id)}
                     className={`inline-flex h-8 items-center gap-1.5 rounded px-2.5 text-xs font-semibold transition-colors ${
                       active
-                        ? 'bg-sky-500 text-white'
+                        ? 'bg-amber-500 text-white'
                         : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                     }`}
                   >
@@ -310,9 +310,9 @@ export function FitmentFinderBar() {
 
               {activeVehicle && (
                 <div className="hidden items-center gap-2 text-xs text-slate-300 2xl:flex">
-                  <Check className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
                   <span className="max-w-xs truncate font-semibold text-white">{activeVehicleLabel}</span>
-                  <span className="font-mono text-[11px] text-sky-300">{activeVehicle.engine_code}</span>
+                  <span className="font-mono text-[11px] text-amber-300">{activeVehicle.engine_code}</span>
                 </div>
               )}
 
@@ -321,7 +321,7 @@ export function FitmentFinderBar() {
                 <button
                   type="button"
                   onClick={() => setGarageOpen((v) => !v)}
-                  className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded border border-slate-700 bg-slate-800 px-2.5 text-xs font-medium text-slate-200 transition-colors hover:border-sky-500 hover:text-white"
+                  className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded border border-slate-700 bg-slate-800 px-2.5 text-xs font-medium text-slate-200 transition-colors hover:border-amber-500 hover:text-white"
                   aria-expanded={garageOpen}
                 >
                   <span>My Garage ({garage.length})</span>
@@ -367,7 +367,7 @@ export function FitmentFinderBar() {
                                   {veh.series} · {veh.engine_size} {veh.engine_code}
                                 </div>
                                 {isCurrent && (
-                                  <span className="mt-0.5 block text-[11px] font-semibold text-sky-600">
+                                  <span className="mt-0.5 block text-[11px] font-semibold text-amber-700">
                                     Active Filter
                                   </span>
                                 )}
@@ -392,7 +392,7 @@ export function FitmentFinderBar() {
                           setGarageOpen(false);
                           navigate('/account');
                         }}
-                        className="flex w-full items-center justify-center rounded bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-sky-600"
+                        className="flex w-full items-center justify-center rounded bg-amber-600 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-700"
                       >
                         Cloud Sync Garage &amp; My Orders →
                       </button>
@@ -413,7 +413,7 @@ export function FitmentFinderBar() {
                 aria-label="Step 1: Select Vehicle Year"
                 value={year}
                 onChange={(e) => handleYearChange(e.target.value)}
-                className="h-9 rounded-md border border-slate-700 bg-slate-800 px-3 text-xs font-medium text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 lg:w-28"
+                className="h-9 rounded-sm border border-slate-700 bg-slate-800 px-3 text-xs font-medium text-white focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 lg:w-28"
               >
                 <option value="">1. Year</option>
                 {years.map((y) => (
@@ -427,7 +427,7 @@ export function FitmentFinderBar() {
                 aria-label="Step 2: Select Vehicle Make"
                 value={make}
                 onChange={(e) => handleMakeChange(e.target.value)}
-                className="h-9 rounded-md border border-slate-700 bg-slate-800 px-3 text-xs font-medium text-white focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 lg:w-40"
+                className="h-9 rounded-sm border border-slate-700 bg-slate-800 px-3 text-xs font-medium text-white focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 lg:w-40"
               >
                 <option value="">2. Make</option>
                 {makes.map((m) => (
@@ -442,7 +442,7 @@ export function FitmentFinderBar() {
                 value={model}
                 disabled={!make}
                 onChange={(e) => handleModelChange(e.target.value)}
-                className="h-9 rounded-md border border-slate-700 bg-slate-800 px-3 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-50 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500 lg:w-44"
+                className="h-9 rounded-sm border border-slate-700 bg-slate-800 px-3 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-50 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500 lg:w-44"
               >
                 <option value="">3. Model</option>
                 {models.map((mod) => (
@@ -457,7 +457,7 @@ export function FitmentFinderBar() {
                 value={engineVehicleId}
                 disabled={!model}
                 onChange={(e) => setEngineVehicleId(e.target.value)}
-                className="h-9 min-w-0 flex-1 rounded-md border border-slate-700 bg-slate-800 px-3 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-50 focus:border-sky-500 focus:outline-none focus:ring-1 focus:ring-sky-500"
+                className="h-9 min-w-0 flex-1 rounded-sm border border-slate-700 bg-slate-800 px-3 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-50 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
               >
                 <option value="">4. Engine / Series Variant</option>
                 {engines.map((v) => {
@@ -474,7 +474,7 @@ export function FitmentFinderBar() {
                 <button
                   type="submit"
                   disabled={!engineVehicleId}
-                  className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-sky-500 px-4 text-xs font-semibold text-white transition-colors hover:bg-sky-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400 lg:flex-none"
+                  className="inline-flex h-9 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-sm bg-amber-500 px-4 text-xs font-semibold text-white transition-colors hover:bg-amber-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400 lg:flex-none"
                 >
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Find Parts</span>
@@ -484,7 +484,7 @@ export function FitmentFinderBar() {
                     type="button"
                     onClick={handleReset}
                     title="Clear active vehicle filter"
-                    className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-md border border-slate-700 bg-slate-800 px-3 text-xs font-medium text-slate-300 transition-colors hover:border-slate-500 hover:text-white"
+                    className="inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-sm border border-slate-700 bg-slate-800 px-3 text-xs font-medium text-slate-300 transition-colors hover:border-slate-500 hover:text-white"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Clear</span>
@@ -517,7 +517,7 @@ export function FitmentFinderBar() {
                     aria-label="Australian Registration State or Territory"
                     value={auState}
                     onChange={(e) => setAuState(e.target.value as AuStateCode)}
-                    className="h-9 rounded-md border border-slate-700 bg-slate-800 px-3 font-mono text-xs font-semibold text-white sm:col-span-2"
+                    className="h-9 rounded-sm border border-slate-700 bg-slate-800 px-3 font-mono text-xs font-semibold text-white sm:col-span-2"
                   >
                     {AU_STATES.map((st) => (
                       <option key={st} value={st}>
@@ -535,7 +535,7 @@ export function FitmentFinderBar() {
                         setVinSearched(false);
                       }}
                       placeholder={`Enter ${auState} Rego (e.g., ${stateSpec.exampleFormat}), 17-char VIN (MR0HA3CD…), or Engine Code (1GD-FTV)`}
-                      className="h-9 w-full rounded-md border border-slate-700 bg-slate-800 pl-3 pr-20 font-mono text-xs uppercase text-white placeholder:normal-case placeholder:text-slate-400 focus:border-sky-500 focus:outline-none"
+                      className="h-9 w-full rounded-sm border border-slate-700 bg-slate-800 pl-3 pr-20 font-mono text-xs uppercase text-white placeholder:normal-case placeholder:text-slate-400 focus:border-amber-500 focus:outline-none"
                     />
                     {cleanedLen > 0 && (
                       <span
@@ -543,7 +543,7 @@ export function FitmentFinderBar() {
                           cleanedLen === 17
                             ? 'text-emerald-400'
                             : looksLikeVin
-                              ? 'text-sky-400'
+                              ? 'text-amber-400'
                               : 'text-slate-400'
                         }`}
                       >
@@ -554,7 +554,7 @@ export function FitmentFinderBar() {
                   <button
                     type="submit"
                     disabled={cleanedLen < 3}
-                    className="h-9 rounded-md bg-sky-500 px-4 text-xs font-semibold text-white transition-colors hover:bg-sky-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400 sm:col-span-2"
+                    className="h-9 rounded-sm bg-amber-500 px-4 text-xs font-semibold text-white transition-colors hover:bg-amber-400 disabled:cursor-not-allowed disabled:bg-slate-700 disabled:text-slate-400 sm:col-span-2"
                   >
                     Decode &amp; Select
                   </button>
@@ -569,7 +569,7 @@ export function FitmentFinderBar() {
                         key={`${sp.state}-${sp.plate}`}
                         type="button"
                         onClick={() => handleTrySamplePlate(sp.state, sp.plate)}
-                        className="font-mono text-sky-300 underline decoration-sky-400/50 underline-offset-2 hover:text-white"
+                        className="font-mono text-amber-300 underline decoration-amber-400/50 underline-offset-2 hover:text-white"
                       >
                         {sp.shortLabel}
                       </button>
@@ -592,7 +592,7 @@ export function FitmentFinderBar() {
 
                 {/* ISO 3779 Character Validation Error */}
                 {vinSearched && vinResult?.validationWarning && (
-                  <div className="flex items-start gap-2.5 rounded-md border border-amber-500/40 bg-amber-950/40 px-3.5 py-2.5 text-xs text-amber-200">
+                  <div className="flex items-start gap-2.5 rounded-sm border border-amber-500/40 bg-amber-950/40 px-3.5 py-2.5 text-xs text-amber-200">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
                     <div>
                       <div className="font-semibold text-amber-100">{vinResult.confidenceLabel}</div>
@@ -603,7 +603,7 @@ export function FitmentFinderBar() {
 
                 {/* No Instant Local Match */}
                 {vinSearched && !vinResult && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs text-slate-300">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs text-slate-300">
                     <span>
                       No instant match for <strong className="font-mono text-white">{vinRegoInput.toUpperCase()}</strong> ({auState}). Send your VIN or plate to our Burton SA counter for manual OEM build-sheet lookup.
                     </span>
@@ -613,7 +613,7 @@ export function FitmentFinderBar() {
                         setMobileExpanded(false);
                         navigate('/contact');
                       }}
-                      className="font-semibold text-sky-400 underline hover:text-sky-300"
+                      className="font-semibold text-amber-400 underline hover:text-amber-300"
                     >
                       Verify with Burton SA Desk
                     </button>
@@ -622,7 +622,7 @@ export function FitmentFinderBar() {
 
                 {/* Auto-Selected Single Vehicle Confirmation + Structured ISO 3779 / Rego Breakdown */}
                 {autoMatchedVehicle && vinResult && (
-                  <div className="rounded-md border border-emerald-500/40 bg-emerald-950/35 p-3.5">
+                  <div className="rounded-sm border border-emerald-500/40 bg-emerald-950/35 p-3.5">
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-emerald-300">
@@ -671,7 +671,7 @@ export function FitmentFinderBar() {
                             </span>
                             {vinResult.regoBreakdown.vinReference && (
                               <span>
-                                Linked VIN: <strong className="text-sky-300">{vinResult.regoBreakdown.vinReference}</strong>
+                                Linked VIN: <strong className="text-amber-300">{vinResult.regoBreakdown.vinReference}</strong>
                               </span>
                             )}
                             {vinResult.regoBreakdown.matchedStateNote && (
@@ -689,7 +689,7 @@ export function FitmentFinderBar() {
                             setMode('ymm');
                             navigate('/shop');
                           }}
-                          className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-md bg-emerald-500 px-3.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
+                          className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-sm bg-emerald-500 px-3.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-emerald-400"
                         >
                           <span>Shop {autoMatchedPartsCount} Confirmed Fit Parts</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -697,7 +697,7 @@ export function FitmentFinderBar() {
                         <button
                           type="button"
                           onClick={() => setMode('ymm')}
-                          className="inline-flex h-9 items-center rounded-md border border-slate-600 bg-slate-900 px-3 text-xs font-medium text-slate-200 hover:border-slate-400 hover:text-white"
+                          className="inline-flex h-9 items-center rounded-sm border border-slate-600 bg-slate-900 px-3 text-xs font-medium text-slate-200 hover:border-slate-400 hover:text-white"
                         >
                           View in YMM
                         </button>
@@ -708,9 +708,9 @@ export function FitmentFinderBar() {
 
                 {/* Multi-Candidate WMI / Chassis Disambiguation Picker */}
                 {vinResult && !autoMatchedVehicle && vinResult.candidates.length > 0 && (
-                  <div className="rounded-md border border-slate-700 bg-slate-800/90 p-3">
+                  <div className="rounded-sm border border-slate-700 bg-slate-800/90 p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="text-xs font-semibold text-sky-300">{vinResult.confidenceLabel}</div>
+                      <div className="text-xs font-semibold text-amber-300">{vinResult.confidenceLabel}</div>
                       <span className="text-[11px] text-slate-400">
                         Select your exact engine variant to auto-lock fitment:
                       </span>
@@ -731,7 +731,7 @@ export function FitmentFinderBar() {
                             key={cand.vehicle_id}
                             type="button"
                             onClick={() => handleLockDecodedCandidate(cand.vehicle_id, vinResult.inferredYear)}
-                            className="rounded border border-slate-600 bg-slate-900 px-3 py-1.5 text-left text-xs transition-colors hover:border-sky-400 hover:bg-slate-800"
+                            className="rounded border border-slate-600 bg-slate-900 px-3 py-1.5 text-left text-xs transition-colors hover:border-amber-400 hover:bg-slate-800"
                           >
                             <div className="font-semibold text-white">
                               {vinResult.inferredYear ?? `${cand.year_from}-${cand.year_to}`} {cand.make} {cand.model}
@@ -752,7 +752,7 @@ export function FitmentFinderBar() {
 
           {/* MODE 3: Kilometre Logbook Service Kit Builder */}
           {mode === 'service_kit' && (
-            <div className="mt-2.5 space-y-3 rounded-md border border-slate-700 bg-slate-800/80 p-3.5">
+            <div className="mt-2.5 space-y-3 rounded-sm border border-slate-700 bg-slate-800/80 p-3.5">
               <div className="grid grid-cols-1 gap-2.5 lg:grid-cols-12">
                 <div className="lg:col-span-5">
                   <label className="mb-1 block text-[11px] font-medium text-slate-300">
@@ -791,7 +791,7 @@ export function FitmentFinderBar() {
                           }}
                           className={`h-9 rounded border font-mono text-xs font-semibold tabular-nums transition-colors ${
                             active
-                              ? 'border-sky-400 bg-sky-500 text-white'
+                              ? 'border-amber-400 bg-amber-500 text-white'
                               : 'border-slate-600 bg-slate-900 text-slate-300 hover:border-slate-400'
                           }`}
                         >
@@ -813,7 +813,7 @@ export function FitmentFinderBar() {
                           key={part.sku}
                           className={`flex cursor-pointer items-start gap-2 rounded border p-2 text-xs ${
                             checked
-                              ? 'border-sky-500/60 bg-slate-900 text-white'
+                              ? 'border-amber-500/60 bg-slate-900 text-white'
                               : 'border-slate-700 bg-slate-900/40 text-slate-400'
                           }`}
                         >
@@ -821,13 +821,13 @@ export function FitmentFinderBar() {
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleKitPart(part.sku)}
-                            className="mt-0.5 h-3.5 w-3.5 accent-sky-500"
+                            className="mt-0.5 h-3.5 w-3.5 accent-amber-500"
                           />
                           <div className="min-w-0 flex-1">
                             <div className="truncate font-semibold">{part.part_name}</div>
                             <div className="flex items-center justify-between font-mono text-[11px] text-slate-400">
                               <span>{part.sku}</span>
-                              <span className="font-semibold text-sky-300 tabular-nums">
+                              <span className="font-semibold text-amber-300 tabular-nums">
                                 ${part.price_aud.toFixed(2)}
                               </span>
                             </div>
@@ -850,7 +850,7 @@ export function FitmentFinderBar() {
                       type="button"
                       disabled={selectedKitParts.length === 0}
                       onClick={handleAddServiceKit}
-                      className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-sky-500 px-4 text-xs font-semibold text-white hover:bg-sky-400 disabled:opacity-50"
+                      className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-sm bg-amber-500 px-4 text-xs font-semibold text-white hover:bg-amber-400 disabled:opacity-50"
                     >
                       <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Add Kit to Cart</span>
@@ -878,12 +878,12 @@ export function FitmentFinderBar() {
                   value={oemQuery}
                   onChange={(e) => setOemQuery(e.target.value)}
                   placeholder="Cross-reference OEM part # (e.g., 90915-YZZD2, DB1841, Z79A), brand, or SKU across all 520 parts..."
-                  className="h-9 w-full rounded-md border border-slate-700 bg-slate-800 pl-9 pr-3 font-mono text-xs text-white placeholder:font-sans placeholder:text-slate-400 focus:border-sky-500 focus:outline-none"
+                  className="h-9 w-full rounded-sm border border-slate-700 bg-slate-800 pl-9 pr-3 font-mono text-xs text-white placeholder:font-sans placeholder:text-slate-400 focus:border-amber-500 focus:outline-none"
                 />
               </div>
 
               {oemQuery.trim().length >= 2 && (
-                <div className="mt-2 max-h-72 overflow-y-auto rounded-md border border-slate-700 bg-slate-950 divide-y divide-slate-800">
+                <div className="mt-2 max-h-72 overflow-y-auto rounded-sm border border-slate-700 bg-slate-950 divide-y divide-slate-800">
                   {oemMatches.length === 0 ? (
                     <div className="px-3 py-3 text-xs text-slate-400">
                       No direct SKU or OEM match for &ldquo;{oemQuery}&rdquo;.{' '}
@@ -893,7 +893,7 @@ export function FitmentFinderBar() {
                           setMobileExpanded(false);
                           navigate('/contact');
                         }}
-                        className="font-semibold text-sky-400 underline"
+                        className="font-semibold text-amber-400 underline"
                       >
                         Request Burton SA OEM cross-reference
                       </button>
@@ -916,7 +916,7 @@ export function FitmentFinderBar() {
                             {p.brand} · SKU {p.sku} · OEM {p.oem_number}
                           </div>
                         </div>
-                        <span className="shrink-0 font-mono text-xs font-bold text-sky-300 tabular-nums">
+                        <span className="shrink-0 font-mono text-xs font-bold text-amber-300 tabular-nums">
                           ${p.price_aud.toFixed(2)} AUD
                         </span>
                       </button>

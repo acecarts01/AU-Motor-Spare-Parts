@@ -44,7 +44,7 @@ export function Footer() {
                   <a
                     href={`/shop/${c.slug}`}
                     onClick={(e) => handleNav(e, `/shop/${c.slug}`)}
-                    className="text-slate-400 transition-colors hover:text-sky-400"
+                    className="text-slate-400 transition-colors hover:text-amber-400"
                   >
                     {c.name}
                   </a>
@@ -64,7 +64,7 @@ export function Footer() {
                   <a
                     href={`/shop/${c.slug}`}
                     onClick={(e) => handleNav(e, `/shop/${c.slug}`)}
-                    className="text-slate-400 transition-colors hover:text-sky-400"
+                    className="text-slate-400 transition-colors hover:text-amber-400"
                   >
                     {c.name}
                   </a>
@@ -74,7 +74,7 @@ export function Footer() {
                 <a
                   href="/compare"
                   onClick={(e) => handleNav(e, '/compare')}
-                  className="text-slate-400 transition-colors hover:text-sky-400"
+                  className="text-slate-400 transition-colors hover:text-amber-400"
                 >
                   Part Comparison Tool
                 </a>
@@ -83,7 +83,7 @@ export function Footer() {
                 <a
                   href="/track-order"
                   onClick={(e) => handleNav(e, '/track-order')}
-                  className="text-slate-400 transition-colors hover:text-sky-400"
+                  className="text-slate-400 transition-colors hover:text-amber-400"
                 >
                   Order Tracking
                 </a>
@@ -92,7 +92,7 @@ export function Footer() {
                 <a
                   href="/account"
                   onClick={(e) => handleNav(e, '/account')}
-                  className="text-slate-400 transition-colors hover:text-sky-400"
+                  className="text-slate-400 transition-colors hover:text-amber-400"
                 >
                   My Garage &amp; Orders
                 </a>
@@ -107,32 +107,32 @@ export function Footer() {
             </h3>
             <ul className="mt-3.5 space-y-2 text-xs">
               <li>
-                <a href="/about" onClick={(e) => handleNav(e, '/about')} className="text-slate-400 hover:text-sky-400">
+                <a href="/about" onClick={(e) => handleNav(e, '/about')} className="text-slate-400 hover:text-amber-400">
                   About &amp; ABN Verification
                 </a>
               </li>
               <li>
-                <a href="/wholesale" onClick={(e) => handleNav(e, '/wholesale')} className="text-slate-400 hover:text-sky-400">
+                <a href="/wholesale" onClick={(e) => handleNav(e, '/wholesale')} className="text-slate-400 hover:text-amber-400">
                   Wholesale &amp; Trade Accounts
                 </a>
               </li>
               <li>
-                <a href="/blog" onClick={(e) => handleNav(e, '/blog')} className="text-slate-400 hover:text-sky-400">
+                <a href="/blog" onClick={(e) => handleNav(e, '/blog')} className="text-slate-400 hover:text-amber-400">
                   Technical Guides &amp; Blog
                 </a>
               </li>
               <li>
-                <a href="/faq" onClick={(e) => handleNav(e, '/faq')} className="text-slate-400 hover:text-sky-400">
+                <a href="/faq" onClick={(e) => handleNav(e, '/faq')} className="text-slate-400 hover:text-amber-400">
                   FAQ &amp; ADG 7.8 Shipping Rules
                 </a>
               </li>
               <li>
-                <a href="/contact" onClick={(e) => handleNav(e, '/contact')} className="text-slate-400 hover:text-sky-400">
+                <a href="/contact" onClick={(e) => handleNav(e, '/contact')} className="text-slate-400 hover:text-amber-400">
                   Contact Parts Desk
                 </a>
               </li>
               <li>
-                <a href="/admin" onClick={(e) => handleNav(e, '/admin')} className="text-slate-400 hover:text-sky-400">
+                <a href="/admin" onClick={(e) => handleNav(e, '/admin')} className="text-slate-400 hover:text-amber-400">
                   Admin Operations Portal
                 </a>
               </li>

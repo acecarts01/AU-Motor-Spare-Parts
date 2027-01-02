@@ -112,7 +112,7 @@ export function FrequentlyBoughtTogether({ baseProduct }: FrequentlyBoughtTogeth
     >
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
         <div>
-          <p className="text-xs font-semibold text-sky-700">Workshop-Recommended Kit</p>
+          <p className="text-xs font-semibold text-amber-800">Workshop-Recommended Kit</p>
           <h2 id="fbt-heading" className="mt-1 font-display text-xl font-bold text-slate-900 sm:text-2xl">
             Frequently Bought Together
           </h2>
@@ -131,8 +131,8 @@ export function FrequentlyBoughtTogether({ baseProduct }: FrequentlyBoughtTogeth
             return (
               <div
                 key={item.sku}
-                className={`relative flex flex-col justify-between rounded-md border p-3.5 transition-colors ${
-                  checked ? 'border-sky-500 bg-sky-50/30' : 'border-slate-200 bg-slate-50/60 opacity-70'
+                className={`relative flex flex-col justify-between rounded-sm border p-3.5 transition-colors ${
+                  checked ? 'border-amber-500 bg-amber-50/30' : 'border-slate-200 bg-slate-50/60 opacity-70'
                 }`}
               >
                 <div>
@@ -143,7 +143,7 @@ export function FrequentlyBoughtTogether({ baseProduct }: FrequentlyBoughtTogeth
                         checked={checked}
                         disabled={!item.in_stock}
                         onChange={() => toggleSku(item.sku)}
-                        className="h-4 w-4 rounded accent-sky-600"
+                        className="h-4 w-4 rounded accent-amber-700"
                       />
                       <span className="font-mono text-[11px] text-slate-600">
                         {isBase ? 'This Part' : 'Add-On'}
@@ -172,7 +172,7 @@ export function FrequentlyBoughtTogether({ baseProduct }: FrequentlyBoughtTogeth
                           e.preventDefault();
                           navigate(`/parts/${item.category_slug}/${item.slug}`);
                         }}
-                        className="line-clamp-2 text-xs font-semibold text-slate-900 hover:text-sky-700"
+                        className="line-clamp-2 text-xs font-semibold text-slate-900 hover:text-amber-800"
                       >
                         {item.part_name}
                       </a>
@@ -206,7 +206,7 @@ export function FrequentlyBoughtTogether({ baseProduct }: FrequentlyBoughtTogeth
               Or ${cryptoBundleTotal.toFixed(2)} AUD with 5% BTC/USDT discount
             </div>
             {bundleTotal >= 199 && !selectedItems.some((p) => p.dangerous_goods || p.bulky_freight) && (
-              <div className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-sky-700">
+              <div className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-amber-800">
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Unlocks FREE Standard AU Express Shipping</span>
               </div>
@@ -217,7 +217,7 @@ export function FrequentlyBoughtTogether({ baseProduct }: FrequentlyBoughtTogeth
             type="button"
             disabled={selectedItems.length === 0}
             onClick={() => addMultipleToCart(selectedItems.map((i) => i.sku))}
-            className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-md bg-slate-900 px-4 text-xs font-semibold text-white transition-colors hover:bg-sky-600 disabled:opacity-50"
+            className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-sm bg-amber-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-amber-700 disabled:opacity-50"
           >
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
             <span>

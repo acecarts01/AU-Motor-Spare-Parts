@@ -51,7 +51,7 @@ export function ProductCard({ product }: ProductCardProps) {
             e.preventDefault();
             navigate(canonicalUrl);
           }}
-          className="mt-1.5 line-clamp-2 text-[15px] font-semibold leading-snug text-slate-900 group-hover:text-sky-600"
+          className="mt-1.5 line-clamp-2 text-[15px] font-semibold leading-snug text-slate-900 group-hover:text-amber-700"
         >
           {effective.part_name}
         </a>
@@ -90,7 +90,7 @@ export function ProductCard({ product }: ProductCardProps) {
         {/* Price Baseline & Actions */}
         <div className="mt-auto flex items-end justify-between gap-2 border-t border-slate-100 pt-3.5">
           <div>
-            <div className="font-mono text-lg font-semibold text-slate-900 tabular-nums">
+            <div className="font-mono text-lg font-semibold text-amber-700 tabular-nums">
               ${effective.price_aud.toFixed(2)}
             </div>
             <div className="text-[11px] text-slate-500">AUD incl. GST</div>
@@ -102,9 +102,9 @@ export function ProductCard({ product }: ProductCardProps) {
               onClick={() => toggleCompare(effective.sku)}
               aria-label={`Compare ${effective.part_name}`}
               title={isCompared ? 'Remove from comparison' : 'Add to comparison'}
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-md border transition-colors ${
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-sm border transition-colors ${
                 isCompared
-                  ? 'border-sky-600 bg-sky-50 text-sky-700'
+                  ? 'border-amber-700 bg-amber-50 text-amber-800'
                   : 'border-slate-200 bg-white text-slate-600 hover:border-slate-400 hover:text-slate-900'
               }`}
             >
@@ -115,7 +115,7 @@ export function ProductCard({ product }: ProductCardProps) {
               type="button"
               disabled={!effective.in_stock}
               onClick={() => addToCart(effective.sku, 1)}
-              className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-md bg-slate-900 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-sky-600 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+              className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-sm bg-amber-600 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-amber-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
               <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{effective.in_stock ? 'Add' : 'Sold Out'}</span>

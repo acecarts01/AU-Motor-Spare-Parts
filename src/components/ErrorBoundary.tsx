@@ -41,7 +41,7 @@ export class ErrorBoundary extends React.Component<
               this.setState({ hasError: false, message: '' });
               window.location.href = '/';
             }}
-            className="mt-5 rounded-md bg-slate-900 px-5 py-2.5 text-xs font-semibold text-white hover:bg-sky-600"
+            className="mt-5 rounded-sm bg-amber-600 px-5 py-2.5 text-xs font-semibold text-white hover:bg-amber-700"
           >
             Return to Storefront
           </button>

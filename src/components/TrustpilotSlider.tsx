@@ -190,7 +190,7 @@ export function TrustpilotSlider() {
               <button
                 type="button"
                 onClick={() => setAutoPlay((v) => !v)}
-                className="inline-flex h-10 items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                className="inline-flex h-10 items-center gap-1.5 rounded-sm border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 aria-label={autoPlay ? 'Pause review carousel auto-advance' : 'Resume review carousel auto-advance'}
               >
                 {autoPlay ? (
@@ -208,7 +208,7 @@ export function TrustpilotSlider() {
               <button
                 type="button"
                 onClick={() => scrollToCard(activeIndex - 1)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-slate-300 bg-white text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 aria-label="Previous customer review"
               >
                 <ChevronLeft className="h-5 w-5" />
@@ -216,7 +216,7 @@ export function TrustpilotSlider() {
               <button
                 type="button"
                 onClick={() => scrollToCard(activeIndex + 1)}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-md border border-slate-300 bg-white text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-slate-300 bg-white text-slate-700 transition-colors hover:border-slate-900 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 aria-label="Next customer review"
               >
                 <ChevronRight className="h-5 w-5" />
@@ -272,7 +272,7 @@ export function TrustpilotSlider() {
             }
           }}
           aria-label="Verified Australian customer reviews"
-          className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+          className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
         >
           {filteredReviews.map((review) => (
             <article
@@ -307,7 +307,7 @@ export function TrustpilotSlider() {
                   <span className="font-normal text-slate-500">· {review.location}</span>
                 </div>
                 <div className="mt-1 font-mono text-[11px] text-slate-500">{review.vehicle}</div>
-                <div className="mt-0.5 truncate text-[11px] font-medium text-sky-700">
+                <div className="mt-0.5 truncate text-[11px] font-medium text-amber-800">
                   Ordered: {review.partPurchased}
                 </div>
               </div>

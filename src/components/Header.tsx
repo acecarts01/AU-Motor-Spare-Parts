@@ -26,13 +26,13 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/95 backdrop-blur-sm">
       <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
         {/* Zone 1: Single-line Brand Wordmark + Precision Emblem */}
         <a
           href="/"
           onClick={(e) => handleLink(e, '/')}
-          className="flex shrink-0 items-center gap-2.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+          className="flex shrink-0 items-center gap-2.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
         >
           <svg
             className="h-7 w-7 shrink-0"
@@ -43,14 +43,14 @@ export function Header() {
             <rect width="64" height="64" rx="10" fill="#0F172A" />
             <path
               d="M32 13L36 17.5L42 16.5L43.5 22L49 25L47.5 31L51 35.5L46.5 40L47.5 45.5L41.5 47L38.5 52.5L32.5 51L27.5 54.5L23 50L17 51L15.5 45.5L10 42.5L11.5 36.5L8 32L12.5 27.5L11.5 21.5L17.5 20L20.5 14.5L26.5 16L32 13Z"
-              stroke="#0EA5E9"
+              stroke="#D97706"
               strokeWidth="3.5"
               strokeLinejoin="round"
             />
             <circle cx="30" cy="33" r="9" stroke="#FFFFFF" strokeWidth="3.5" />
-            <circle cx="30" cy="33" r="3" fill="#0EA5E9" />
+            <circle cx="30" cy="33" r="3" fill="#D97706" />
           </svg>
-          <span className="font-display text-base font-bold tracking-tight text-slate-900 sm:text-lg">
+          <span className="font-display text-base font-bold tracking-tight text-white sm:text-lg">
             {SITE_CONFIG.siteName}
           </span>
         </a>
@@ -87,14 +87,14 @@ export function Header() {
                     aria-expanded={shopDropdownOpen}
                     className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap py-1 text-sm font-medium transition-colors ${
                       isActive
-                        ? 'text-sky-600 underline decoration-sky-500 decoration-2 underline-offset-8'
-                        : 'text-slate-600 hover:text-slate-900 hover:underline hover:decoration-slate-300 hover:underline-offset-8'
+                        ? 'text-amber-400 underline decoration-amber-500 decoration-2 underline-offset-8'
+                        : 'text-slate-300 hover:text-white hover:underline hover:decoration-slate-500 hover:underline-offset-8'
                     }`}
                   >
                     <span>{link.label}</span>
                     <ChevronDown
                       className={`h-3.5 w-3.5 transition-transform duration-150 ${
-                        shopDropdownOpen ? 'rotate-180 text-sky-600' : 'text-slate-400'
+                        shopDropdownOpen ? 'rotate-180 text-amber-400' : 'text-slate-500'
                       }`}
                       aria-hidden="true"
                     />
@@ -113,7 +113,7 @@ export function Header() {
                         <a
                           href="/shop"
                           onClick={(e) => handleLink(e, '/shop')}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:text-sky-900"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 hover:text-amber-950"
                         >
                           <span>Shop All 520 Parts</span>
                           <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -130,7 +130,7 @@ export function Header() {
                             className="group flex flex-col rounded-md px-2.5 py-2 transition-colors hover:bg-slate-50"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-semibold text-slate-900 group-hover:text-sky-700">
+                              <span className="text-xs font-semibold text-slate-900 group-hover:text-amber-800">
                                 {cat.shortName}
                               </span>
                               <span className="font-mono text-[11px] text-slate-400 tabular-nums">
@@ -151,7 +151,7 @@ export function Header() {
                         <a
                           href="/shop/service-filtration"
                           onClick={(e) => handleLink(e, '/shop/service-filtration')}
-                          className="font-semibold text-slate-900 hover:text-sky-700"
+                          className="font-semibold text-slate-900 hover:text-amber-800"
                         >
                           Logbook Service Kits →
                         </a>
@@ -169,8 +169,8 @@ export function Header() {
                 onClick={(e) => handleLink(e, link.href)}
                 className={`shrink-0 whitespace-nowrap py-1 text-sm font-medium transition-colors ${
                   isActive
-                    ? 'text-sky-600 underline decoration-sky-500 decoration-2 underline-offset-8'
-                    : 'text-slate-600 hover:text-slate-900 hover:underline hover:decoration-slate-300 hover:underline-offset-8'
+                    ? 'text-amber-400 underline decoration-amber-500 decoration-2 underline-offset-8'
+                    : 'text-slate-300 hover:text-white hover:underline hover:decoration-slate-500 hover:underline-offset-8'
                 }`}
               >
                 {link.label}
@@ -185,7 +185,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-2 whitespace-nowrap rounded-sm bg-amber-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
             aria-label={`Open shopping cart with ${cartCount} items`}
           >
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
@@ -195,7 +195,7 @@ export function Header() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-sm border border-slate-700 text-slate-300 hover:bg-slate-800 md:hidden"
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
           >
@@ -264,7 +264,7 @@ export function Header() {
               >
                 <span>{item.label}</span>
                 {item.href === '/compare' && compareSkus.length > 0 && (
-                  <span className="font-mono text-xs text-sky-600 tabular-nums">
+                  <span className="font-mono text-xs text-amber-700 tabular-nums">
                     {compareSkus.length} selected
                   </span>
                 )}

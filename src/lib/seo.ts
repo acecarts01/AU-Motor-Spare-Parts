@@ -122,6 +122,7 @@ export function buildFaqSchema(): Record<string, unknown> {
 }
 
 export function applySeoMetadata({ title, description, canonicalPath, jsonLd }: SeoMetaOptions): void {
+  if (typeof document === 'undefined') return;
   document.title = title;
 
   const setMeta = (attr: 'name' | 'property', key: string, content: string) => {

@@ -7,15 +7,15 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { ReviewPopupToast } from './components/ReviewPopupToast';
 import { StoreProvider, useStore } from './context/StoreContext';
-import { AccountPage } from './pages/AccountPage';
-import { AdminPage } from './pages/AdminPage';
-import { ComparePage } from './pages/ComparePage';
-import { AboutPage, BlogPage, ContactPage, FaqPage } from './pages/ContentPages';
-import { HomePage } from './pages/HomePage';
-import { ProductDetailPage } from './pages/ProductDetailPage';
-import { ShopPage } from './pages/ShopPage';
-import { TrackOrderPage } from './pages/TrackOrderPage';
-import { WholesalePage } from './pages/WholesalePage';
+import { AccountPage } from './views/AccountPage';
+import { AdminPage } from './views/AdminPage';
+import { ComparePage } from './views/ComparePage';
+import { AboutPage, BlogPage, ContactPage, FaqPage } from './views/ContentPages';
+import { HomePage } from './views/HomePage';
+import { ProductDetailPage } from './views/ProductDetailPage';
+import { ShopPage } from './views/ShopPage';
+import { TrackOrderPage } from './views/TrackOrderPage';
+import { WholesalePage } from './views/WholesalePage';
 
 function RouterView() {
   const { pathname } = useStore();
@@ -79,7 +79,7 @@ function ToastBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="no-print fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-md border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-xl"
+      className="no-print fixed bottom-5 left-1/2 z-50 -translate-x-1/2 rounded-sm border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-medium text-white shadow-xl"
     >
       {toastMessage}
     </div>

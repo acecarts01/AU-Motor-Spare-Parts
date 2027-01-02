@@ -139,7 +139,7 @@ export function ReviewPopupToast() {
           </span>
           <span className="font-mono text-[10px] text-slate-500">{review.location}</span>
         </div>
-        <div className="mt-0.5 truncate font-mono text-[10px] text-sky-700">
+        <div className="mt-0.5 truncate font-mono text-[10px] text-amber-800">
           {review.vehicle} · {review.partPurchased}
         </div>
       </div>
@@ -148,7 +148,7 @@ export function ReviewPopupToast() {
         <button
           type="button"
           onClick={handleReadAll}
-          className="font-semibold text-sky-700 hover:text-sky-900 hover:underline"
+          className="font-semibold text-amber-800 hover:text-amber-950 hover:underline"
         >
           View {TRUSTPILOT_SUMMARY.totalCount.toLocaleString()}+ Reviews →
         </button>

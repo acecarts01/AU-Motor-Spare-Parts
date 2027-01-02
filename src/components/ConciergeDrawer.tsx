@@ -20,10 +20,10 @@ export function ConciergeDrawer() {
         <button
           type="button"
           onClick={() => setConciergeOpen(true)}
-          className="no-print fixed bottom-5 right-5 z-30 inline-flex h-11 items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 text-xs font-semibold text-white shadow-lg transition-colors hover:bg-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+          className="no-print fixed bottom-5 right-5 z-30 inline-flex h-11 items-center gap-2 rounded-lg border border-slate-700 bg-amber-600 px-4 text-xs font-semibold text-white shadow-lg transition-colors hover:bg-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
           aria-label="Open Australian Parts Desk Contact Drawer"
         >
-          <MessageSquare className="h-4 w-4 text-sky-400" aria-hidden="true" />
+          <MessageSquare className="h-4 w-4 text-amber-400" aria-hidden="true" />
           <span>Parts Desk</span>
         </button>
       )}
@@ -69,9 +69,9 @@ export function ConciergeDrawer() {
 
             <a
               href={phoneHref}
-              className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 transition-colors hover:border-sky-500 hover:bg-sky-50/40"
+              className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 transition-colors hover:border-amber-500 hover:bg-amber-50/40"
             >
-              <Phone className="h-4 w-4 shrink-0 text-sky-600" aria-hidden="true" />
+              <Phone className="h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
               <div>
                 <div className="font-semibold text-slate-900">Call Parts Desk</div>
                 <div className="font-mono text-slate-500">{storefrontSettings.phoneDisplay}</div>
@@ -80,7 +80,7 @@ export function ConciergeDrawer() {
 
             <a
               href={`mailto:${storefrontSettings.supportEmail}`}
-              className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 transition-colors hover:border-sky-500 hover:bg-sky-50/40"
+              className="flex items-center gap-3 rounded-lg border border-slate-200 p-3 transition-colors hover:border-amber-500 hover:bg-amber-50/40"
             >
               <Mail className="h-4 w-4 shrink-0 text-slate-600" aria-hidden="true" />
               <div>
@@ -95,7 +95,7 @@ export function ConciergeDrawer() {
                 setConciergeOpen(false);
                 navigate('/contact');
               }}
-              className="w-full rounded-md bg-slate-900 py-2.5 text-center font-semibold text-white hover:bg-sky-600"
+              className="w-full rounded-sm bg-amber-600 py-2.5 text-center font-semibold text-white hover:bg-amber-700"
             >
               Open Full Fitment Enquiry Form
             </button>
