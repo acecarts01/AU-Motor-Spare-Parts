@@ -1,8 +1,8 @@
 'use client';
 
+import type { ComponentProps } from 'react';
 import { ShopPage } from '@/src/views/ShopPage';
-import type { PageSeo } from '@/src/lib/pageSeoTypes';
 
-export function CategoryPageClient({ categorySlug, seo }: { categorySlug: string; seo?: PageSeo }) {
-  return <ShopPage categorySlug={categorySlug} seo={seo} />;
+export function CategoryPageClient(props: ComponentProps<typeof ShopPage>) {
+  return <ShopPage {...props} />;
 }

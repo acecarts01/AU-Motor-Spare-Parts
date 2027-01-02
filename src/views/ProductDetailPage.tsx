@@ -26,6 +26,8 @@ import {
 } from '../data/catalog';
 import { CATEGORY_BY_SLUG } from '../data/categories';
 import { SITE_CONFIG } from '../data/siteConfig';
+import { brandsOf, slugify, subcategoryPath } from '../data/taxonomy';
+import Link from 'next/link';
 import { applySeoMetadata } from '../lib/seo';
 import type { PageSeo } from '../lib/pageSeoTypes';
 
@@ -161,6 +163,10 @@ export function ProductDetailPage({ categorySlug, slug, seo }: ProductDetailPage
           {category?.name ?? product.category_slug}
         </a>
         <span aria-hidden="true">/</span>
+        <Link href={`${subcategoryPath(product.category_slug, product.subcategory_id)}/`} className="hover:text-slate-900">
+          {product.subcategory_id}
+        </Link>
+        <span aria-hidden="true">/</span>
         <span className="font-mono font-medium text-slate-900">{product.sku}</span>
       </nav>
 
@@ -188,7 +194,11 @@ export function ProductDetailPage({ categorySlug, slug, seo }: ProductDetailPage
         {/* Right: Contiguous Purchase Module */}
         <div className="lg:col-span-6">
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
-            <span className="font-semibold uppercase tracking-wide text-amber-800">{product.brand}</span>
+            {brandsOf(product.brand).map((b) => (
+              <Link key={b} href={`/brands/${slugify(b)}/`} className="font-semibold uppercase tracking-wide text-amber-800 hover:underline">
+                {b}
+              </Link>
+            ))}
             <span aria-hidden="true">·</span>
             <span className="font-mono text-slate-700">SKU {product.sku}</span>
             <span aria-hidden="true">·</span>

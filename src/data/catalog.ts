@@ -1,6 +1,7 @@
 import { CATEGORIES, CATEGORY_BY_SLUG } from './categories';
 import { FITMENTS } from './fitments';
 import { PRODUCTS } from './products';
+import { brandsOf } from './taxonomy';
 import type { Fitment, Product, Vehicle } from './types';
 import { VEHICLE_BY_ID, VEHICLES } from './vehicles';
 
@@ -178,7 +179,7 @@ export function queryCatalog(opts: CatalogQueryOptions): Product[] {
   }
 
   if (opts.brand) {
-    results = results.filter((p) => p.brand === opts.brand);
+    results = results.filter((p) => p.brand === opts.brand || brandsOf(p.brand).includes(opts.brand!));
   }
 
   if (opts.dgOnly) {

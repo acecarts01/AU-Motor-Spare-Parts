@@ -7,7 +7,7 @@ import type { Product } from '../data/types';
 import type { PageSeo } from './pageSeoTypes';
 
 type Pick = { primary?: string; supporting: string[] };
-const data = pageSeo as { categories: Record<string, Pick>; products: Record<string, Pick> };
+const data = pageSeo as Record<'categories' | 'subcategories' | 'brands' | 'products', Record<string, Pick>>;
 
 const ACRONYMS = ['DBA', 'NGK', 'UHF', 'GME', 'LED', 'DPF', 'EGR', 'ABS', 'MAF', 'AC', 'CV', 'VE', 'VF', 'ARB', 'TJM', 'KYB', '4WD', 'ATF', 'CVT', 'OEM', '12V'];
 const CASING = new Map(
@@ -42,6 +42,29 @@ export function getCategorySeo(slug: string): PageSeo | undefined {
     h1: `${cat.name}: ${main}`,
     intro: more.length ? `${cat.description} Also shop ${list(more)}.` : cat.description,
   };
+}
+
+function listingSeo(pick: Pick | undefined, fallback: string, intro: string): PageSeo {
+  const main = pick?.primary ? titleCase(pick.primary) : fallback;
+  const more = (pick?.supporting ?? []).map(titleCase);
+  return {
+    title: `${main} | ${SITE_CONFIG.siteName}`,
+    description: `Shop ${list([main, ...more.slice(0, 2)])} online. Free shipping over $${SITE_CONFIG.commerce.freeShippingThreshold}, dispatched from SA & QLD.`,
+    h1: main,
+    intro: more.length ? `${intro} Also shop ${list(more)}.` : intro,
+  };
+}
+
+export function getSubcategorySeo(categorySlug: string, slug: string, name: string): PageSeo {
+  return listingSeo(
+    data.subcategories[`${categorySlug}/${slug}`],
+    `${name} Australia`,
+    `${name} in our ${CATEGORY_BY_SLUG.get(categorySlug)?.name ?? ''} range, listed with verified Australian vehicle fitment.`
+  );
+}
+
+export function getBrandSeo(slug: string, name: string): PageSeo {
+  return listingSeo(data.brands[slug], `${name} Parts Australia`, `${name} parts stocked by ${SITE_CONFIG.siteName}, listed with verified Australian vehicle fitment.`);
 }
 
 export function getProductSeo(product: Product): PageSeo {

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { CATEGORIES } from '@/src/data/categories';
 import { getCategorySeo } from '@/src/lib/pageSeo';
+import { SUBCATEGORIES } from '@/src/data/taxonomy';
 import { CategoryPageClient } from './category-client';
 
 type Props = { params: Promise<{ category: string }> };
@@ -23,5 +24,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CategoryPage({ params }: Props) {
   const { category } = await params;
-  return <CategoryPageClient categorySlug={category} seo={getCategorySeo(category)} />;
+  const links = SUBCATEGORIES.filter((s) => s.categorySlug === category).map((s) => ({
+    label: s.name,
+    href: `/shop/${category}/${s.slug}/`,
+  }));
+  return <CategoryPageClient categorySlug={category} seo={getCategorySeo(category)} links={links} />;
 }

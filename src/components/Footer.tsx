@@ -81,6 +81,15 @@ export function Footer() {
               </li>
               <li>
                 <a
+                  href="/brands"
+                  onClick={(e) => handleNav(e, '/brands')}
+                  className="text-slate-400 transition-colors hover:text-amber-400"
+                >
+                  All Part Brands
+                </a>
+              </li>
+              <li>
+                <a
                   href="/track-order"
                   onClick={(e) => handleNav(e, '/track-order')}
                   className="text-slate-400 transition-colors hover:text-amber-400"

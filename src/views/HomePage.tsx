@@ -67,7 +67,7 @@ export function HomePage({ seo }: { seo?: PageSeo }) {
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-300">
               <span className="font-semibold text-amber-400">Australian Direct Trade &amp; Retail</span>
               <span aria-hidden="true">·</span>
-              <AbnVerificationTrigger label="ABN Verified Business" variant="light" />
+              <AbnVerificationTrigger label="ABN Verified Business" variant="dark" />
               <span aria-hidden="true">·</span>
               <span>Burton, SA 5110</span>
             </div>

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { ALL_PRODUCTS } from '@/src/data/catalog';
 import { CATEGORIES } from '@/src/data/categories';
+import { BRANDS, SUBCATEGORIES } from '@/src/data/taxonomy';
 
 const BASE = 'https://auautosparesdirect.com';
 
@@ -31,5 +32,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticPages, ...categoryPages, ...productPages];
+  const listingPages: MetadataRoute.Sitemap = [
+    '/brands/',
+    ...BRANDS.map((b) => `/brands/${b.slug}/`),
+    ...SUBCATEGORIES.map((s) => `/shop/${s.categorySlug}/${s.slug}/`),
+  ].map((path) => ({ url: `${BASE}${path}`, lastModified: now, changeFrequency: 'weekly' as const, priority: 0.7 }));
+
+  return [...staticPages, ...categoryPages, ...listingPages, ...productPages];
 }

@@ -4,6 +4,7 @@ import { CATEGORIES } from '../src/data/categories';
 import { FITMENTS } from '../src/data/fitments';
 import { PRODUCTS } from '../src/data/products';
 import { VEHICLES } from '../src/data/vehicles';
+import { BRANDS, brandsOf, SUBCATEGORIES } from '../src/data/taxonomy';
 
 type Kw = { kw: string; vol: number; kd: number; intent: string };
 
@@ -157,25 +158,26 @@ function candidates(groups: Set<number>, brands: Set<string>, vehicles: Set<stri
 
 type Pick = { primary?: string; supporting: string[]; tags: string[] };
 
-function assign(pages: { slug: string; list: Kw[] }[]) {
-  const out: Record<string, Pick> = {};
-  for (const p of pages) out[p.slug] = { supporting: [], tags: [] };
-  const take = (slug: string, list: Kw[], put: (kw: string) => void) => {
+// Every page gets a main keyword before any page gets supporting ones; tags come last.
+function assign(...groups: { slug: string; list: Kw[] }[][]) {
+  const out = groups.map((pages) => Object.fromEntries(pages.map((p) => [p.slug, { supporting: [], tags: [] } as Pick])));
+  const queue = groups.flatMap((pages, g) =>
+    [...pages].sort((x, y) => x.list.length - y.list.length).map((p) => ({ ...p, pick: out[g][p.slug] }))
+  );
+  const take = (list: Kw[], put: (kw: string) => void) => {
     const next = list.find((k) => !used.has(norm(k.kw)));
     if (!next) return;
     used.add(norm(next.kw));
     put(next.kw);
   };
-  const queue = [...pages].sort((a, b) => a.list.length - b.list.length);
-  for (const p of queue) take(p.slug, p.list, (k) => (out[p.slug].primary = k));
-  for (let i = 0; i < 5; i++)
-    for (const p of queue) if (out[p.slug].primary) take(p.slug, p.list, (k) => out[p.slug].supporting.push(k));
-  for (let i = 0; i < 5; i++)
-    for (const p of queue) if (out[p.slug].primary) take(p.slug, p.list, (k) => out[p.slug].tags.push(k));
+  for (const p of queue) take(p.list, (k) => (p.pick.primary = k));
+  for (const field of ['supporting', 'tags'] as const)
+    for (let i = 0; i < 5; i++)
+      for (const p of queue) if (p.pick.primary) take(p.list, (k) => p.pick[field].push(k));
   return out;
 }
 
-const categories = assign(
+const [categories] = assign(
   CATEGORIES.map((c) => ({
     slug: c.slug,
     list: candidates(
@@ -188,7 +190,48 @@ const categories = assign(
   }))
 );
 
-const products = assign(
+// Only groups found in a good share of the parts, so "compressor with clutch" does not make a clutch page.
+const commonGroups = (names: string[]) => {
+  const counts = new Map<number, number>();
+  for (const n of names) for (const g of groupsIn(n)) counts.set(g, (counts.get(g) ?? 0) + 1);
+  return new Set([...counts].filter(([, c]) => c >= names.length * 0.3).map(([g]) => g));
+};
+
+const subcategoryPages = (
+  SUBCATEGORIES.map((s) => {
+    const parts = PRODUCTS.filter((p) => p.category_slug === s.categorySlug && p.subcategory_id === s.name);
+    const groups = new Set([...commonGroups(parts.map((p) => p.part_name)), ...groupsIn(s.name)]);
+    return {
+      slug: `${s.categorySlug}/${s.slug}`,
+      list: candidates(groups, new Set(parts.flatMap((p) => words(p.brand))), ALL_VEHICLE_WORDS, 'front rear', ['N', 'T', 'C']),
+    };
+  })
+);
+
+const brandPages = (
+  BRANDS.map((b) => {
+    const parts = PRODUCTS.filter((p) => brandsOf(p.brand).includes(b.name));
+    const groups = new Set(parts.flatMap((p) => [...groupsIn(p.part_name)]));
+    const brandWords = words(b.name);
+    const vehicles = vehicleWords(FITMENTS.filter((f) => parts.some((p) => p.sku === f.sku)).map((f) => f.vehicle_id));
+    const allowed = new Set([...GENERIC, ...phraseWords(groups), ...brandWords, ...vehicles, 'accessory', 'product', 'australia']);
+    return {
+      slug: b.slug,
+      list: pool
+        .filter((k) => {
+          const w = words(k.kw);
+          if (!brandWords.every((x) => w.includes(x)) || !w.every((x) => allowed.has(x))) return false;
+          if (![...groupsIn(k.kw)].every((g) => groups.has(g))) return false;
+          // A one-word brand name alone ("safari", "launch") needs proof it means car parts.
+          return brandWords.length > 1 || groupsIn(k.kw).size > 0 || w.includes('part') || w.includes('australia');
+        })
+        .filter((k) => tier(k.intent, ['N', 'T', 'C']) >= 0)
+        .sort((a, c) => tier(a.intent, ['N', 'T', 'C']) - tier(c.intent, ['N', 'T', 'C']) || c.vol - a.vol || a.kd - c.kd),
+    };
+  })
+);
+
+const productPages = (
   PRODUCTS.map((p) => ({
     slug: p.slug,
     list: candidates(
@@ -201,11 +244,15 @@ const products = assign(
   }))
 );
 
-writeFileSync('src/data/pageSeo.json', JSON.stringify({ categories, products }, null, 1) + '\n');
+const [subcategories, brands, products] = assign(subcategoryPages, brandPages, productPages);
 
-for (const [label, set] of [['categories', categories], ['products', products]] as const) {
+writeFileSync('src/data/pageSeo.json', JSON.stringify({ categories, subcategories, brands, products }, null, 1) + '\n');
+
+for (const [label, set] of [['categories', categories], ['subcategories', subcategories], ['brands', brands], ['products', products]] as const) {
   const v = Object.values(set);
   console.log(label, v.length, 'with main keyword:', v.filter((x) => x.primary).length, 'with all 5 supporting:', v.filter((x) => x.supporting.length === 5).length);
 }
 for (const [s, x] of Object.entries(categories)) console.log(s, '|', x.primary, '|', x.supporting.join('; '));
+console.log(Object.entries(subcategories).map(([s, x]) => `${s.split('/')[1]}: ${x.primary ?? '-'}`).join(' | '));
+console.log(Object.entries(brands).map(([s, x]) => `${s}: ${x.primary ?? '-'}`).join(' | '));
 console.log(Object.entries(products).filter((_, i) => i % 17 === 0).map(([s, x]) => `${s} => ${x.primary ?? '-'} | ${x.supporting.slice(0, 2).join('; ')}`).join('\n'));

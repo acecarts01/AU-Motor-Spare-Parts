@@ -1,4 +1,5 @@
 import { RotateCcw, SlidersHorizontal, X } from 'lucide-react';
+import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { InstantSearchBar } from '../components/InstantSearchBar';
 import { ProductCard } from '../components/ProductCard';
@@ -7,10 +8,16 @@ import { ALL_PRODUCTS, queryCatalog } from '../data/catalog';
 import { CATEGORIES, CATEGORY_BY_SLUG } from '../data/categories';
 import { applySeoMetadata } from '../lib/seo';
 import type { PageSeo } from '../lib/pageSeoTypes';
+import { subcategoryPath } from '../data/taxonomy';
 
 interface ShopPageProps {
   categorySlug?: string;
   seo?: PageSeo;
+  /** Set on a subcategory page. */
+  subcategory?: string;
+  /** Set on a brand page. */
+  brand?: string;
+  links?: { label: string; href: string }[];
 }
 
 type AvailabilityFilter = 'all' | 'in-stock' | 'out-of-stock';
@@ -26,7 +33,7 @@ const PRICE_PRESETS: Array<{ id: PricePreset; label: string }> = [
   { id: 'over-500', label: '$500+' },
 ];
 
-export function ShopPage({ categorySlug, seo }: ShopPageProps) {
+export function ShopPage({ categorySlug, seo, subcategory, brand, links }: ShopPageProps) {
   const {
     activeVehicle,
     activeVehicleLabel,
@@ -46,8 +53,9 @@ export function ShopPage({ categorySlug, seo }: ShopPageProps) {
       setVisibleCount(PAGE_SIZE);
     }
   }, [urlQuery]);
-  const [selectedSubcategory, setSelectedSubcategory] = useState('');
-  const [selectedBrand, setSelectedBrand] = useState('');
+  const selectedSubcategory = subcategory ?? '';
+  const [pickedBrand, setSelectedBrand] = useState('');
+  const selectedBrand = brand ?? pickedBrand;
   const [availability, setAvailability] = useState<AvailabilityFilter>('all');
   const [pricePreset, setPricePreset] = useState<PricePreset>('all');
   const [minPrice, setMinPrice] = useState('');
@@ -60,14 +68,15 @@ export function ShopPage({ categorySlug, seo }: ShopPageProps) {
 
   // Reset sub-filters when switching categories or active vehicle
   useEffect(() => {
-    setSelectedSubcategory('');
     setSelectedBrand('');
     setVisibleCount(PAGE_SIZE);
   }, [categorySlug, activeVehicle?.vehicle_id]);
 
   // Enforce strict canonical URL without query parameters
   useEffect(() => {
-    const canonicalPath = activeCategory ? `/shop/${activeCategory.slug}` : '/shop';
+    // Subcategory and brand pages use their own address, read from the browser.
+    const canonicalPath =
+      subcategory || brand ? window.location.pathname : activeCategory ? `/shop/${activeCategory.slug}` : '/shop';
     applySeoMetadata({
       title: seo
         ? seo.title
@@ -173,8 +182,7 @@ export function ShopPage({ categorySlug, seo }: ShopPageProps) {
 
   const activeFilterCount = [
     search.trim().length > 0,
-    selectedSubcategory !== '',
-    selectedBrand !== '',
+    pickedBrand !== '',
     availability !== 'all',
     pricePreset !== 'all',
     minPrice.trim().length > 0,
@@ -185,7 +193,6 @@ export function ShopPage({ categorySlug, seo }: ShopPageProps) {
 
   const resetAllFilters = () => {
     setSearch('');
-    setSelectedSubcategory('');
     setSelectedBrand('');
     setAvailability('all');
     setPricePreset('all');
@@ -218,14 +225,30 @@ export function ShopPage({ categorySlug, seo }: ShopPageProps) {
               e.preventDefault();
               navigate('/shop');
             }}
-            className={activeCategory ? 'hover:text-slate-900' : 'font-semibold text-slate-900'}
+            className={activeCategory || brand ? 'hover:text-slate-900' : 'font-semibold text-slate-900'}
           >
             Shop All Parts
           </a>
+          {brand && (
+            <>
+              <span aria-hidden="true">/</span>
+              <Link href="/brands/" className="hover:text-slate-900">Brands</Link>
+              <span aria-hidden="true">/</span>
+              <span className="font-semibold text-slate-900">{brand}</span>
+            </>
+          )}
           {activeCategory && (
             <>
               <span aria-hidden="true">/</span>
-              <span className="font-semibold text-slate-900">{activeCategory.name}</span>
+              {subcategory ? (
+                <>
+                  <Link href={`/shop/${activeCategory.slug}/`} className="hover:text-slate-900">{activeCategory.name}</Link>
+                  <span aria-hidden="true">/</span>
+                  <span className="font-semibold text-slate-900">{subcategory}</span>
+                </>
+              ) : (
+                <span className="font-semibold text-slate-900">{activeCategory.name}</span>
+              )}
             </>
           )}
         </nav>
@@ -236,15 +259,30 @@ export function ShopPage({ categorySlug, seo }: ShopPageProps) {
               {seo?.h1 ?? (activeCategory ? activeCategory.name : 'All Automotive Spare Parts')}
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-slate-600">
-              {activeCategory
-                ? seo?.intro ?? activeCategory.description
-                : 'Consolidated physical SKU catalog mapped across 68 Australian engine variants. All prices in AUD inclusive of 10% GST.'}
+              {seo?.intro ??
+                activeCategory?.description ??
+                'Consolidated physical SKU catalog mapped across 68 Australian engine variants. All prices in AUD inclusive of 10% GST.'}
             </p>
           </div>
           <div className="font-mono text-xs font-semibold text-slate-700 tabular-nums">
             Showing {visibleProducts.length} of {results.length} consolidated SKUs
           </div>
         </div>
+
+        {links && (
+          <ul className="mt-4 flex flex-wrap gap-2">
+            {links.map((l) => (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  className="block rounded-sm border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:border-amber-600 hover:text-amber-800"
+                >
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
 
         {/* Active Vehicle Context Notice */}
         {activeVehicle && (
@@ -379,7 +417,7 @@ export function ShopPage({ categorySlug, seo }: ShopPageProps) {
                 <div className="mt-2.5 space-y-1">
                   <button
                     type="button"
-                    onClick={() => setSelectedSubcategory('')}
+                    onClick={() => navigate(`/shop/${activeCategory.slug}`)}
                     className={`block w-full rounded px-2.5 py-1.5 text-left text-xs ${
                       selectedSubcategory === ''
                         ? 'bg-slate-100 font-semibold text-slate-900'
@@ -392,7 +430,7 @@ export function ShopPage({ categorySlug, seo }: ShopPageProps) {
                     <button
                       key={sub}
                       type="button"
-                      onClick={() => setSelectedSubcategory(selectedSubcategory === sub ? '' : sub)}
+                      onClick={() => navigate(subcategoryPath(activeCategory.slug, sub))}
                       className={`block w-full rounded px-2.5 py-1.5 text-left text-xs ${
                         selectedSubcategory === sub
                           ? 'bg-amber-50 font-semibold text-amber-900'
@@ -490,7 +528,7 @@ export function ShopPage({ categorySlug, seo }: ShopPageProps) {
             </div>
 
             {/* 5. Brands */}
-            <div className="border-t border-slate-200 pt-5">
+            <div className={brand ? 'hidden' : 'border-t border-slate-200 pt-5'}>
               <div className="flex items-center justify-between">
                 <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-slate-500">
                   Brands ({brandCounts.length})
@@ -592,23 +630,13 @@ export function ShopPage({ categorySlug, seo }: ShopPageProps) {
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 text-xs">
               <div className="flex flex-wrap items-center gap-2 text-slate-600">
                 <span className="font-semibold text-slate-900">Active:</span>
-                {selectedSubcategory && (
-                  <button
-                    type="button"
-                    onClick={() => setSelectedSubcategory('')}
-                    className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-700 hover:border-slate-400"
-                  >
-                    <span>{selectedSubcategory}</span>
-                    <X className="h-3 w-3" aria-hidden="true" />
-                  </button>
-                )}
-                {selectedBrand && (
+                {pickedBrand && (
                   <button
                     type="button"
                     onClick={() => setSelectedBrand('')}
                     className="inline-flex items-center gap-1 rounded border border-slate-200 bg-slate-50 px-2 py-0.5 text-slate-700 hover:border-slate-400"
                   >
-                    <span>{selectedBrand}</span>
+                    <span>{pickedBrand}</span>
                     <X className="h-3 w-3" aria-hidden="true" />
                   </button>
                 )}

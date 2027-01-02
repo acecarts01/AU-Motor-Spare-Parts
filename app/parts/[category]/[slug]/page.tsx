@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { ALL_PRODUCTS, PRODUCT_BY_SLUG } from '@/src/data/catalog';
 import { CATEGORY_BY_SLUG } from '@/src/data/categories';
 import { SITE_CONFIG } from '@/src/data/siteConfig';
+import { subcategoryPath } from '@/src/data/taxonomy';
 import { getProductSeo } from '@/src/lib/pageSeo';
 import { buildProductSchema } from '@/src/lib/seo';
 import { ProductDetailClient } from './product-client';
@@ -45,6 +46,7 @@ function buildJsonLd(slug: string) {
   const crumbs = [
     ['Home', `${base}/`],
     [CATEGORY_BY_SLUG.get(product.category_slug)?.name ?? product.category_slug, `${base}/shop/${product.category_slug}/`],
+    [product.subcategory_id, `${base}${subcategoryPath(product.category_slug, product.subcategory_id)}/`],
     [product.part_name, url],
   ];
   return [
