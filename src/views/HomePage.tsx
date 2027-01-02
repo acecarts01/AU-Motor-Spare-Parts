@@ -51,12 +51,15 @@ export function HomePage() {
           src={SITE_CONFIG.assets.hero}
           alt="Precision slotted brake rotor, 4x4 suspension coilover strut, spin-on oil filter and billet timing gear on an Australian workshop bench"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover brightness-110 saturate-[1.1] transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+          className="absolute inset-0 h-full w-full object-cover brightness-125 contrast-[1.05] saturate-[1.15] transition-all duration-[1.2s] ease-out group-hover:scale-[1.04] group-hover:brightness-[1.35]"
         />
         {/* Dark overlay for text readability */}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/70 to-slate-950/40" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-slate-950/30" />
-        <div className="pointer-events-none absolute inset-0 animate-pulse-slow bg-gradient-to-tr from-amber-500/5 via-transparent to-white/3" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-slate-950/80 via-slate-950/60 to-slate-950/25" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/50 via-transparent to-slate-950/20" />
+        {/* Subtle amber shimmer */}
+        <div className="pointer-events-none absolute inset-0 animate-pulse-slow bg-gradient-to-tr from-amber-500/10 via-transparent to-white/5" />
+        {/* Subtle light sweep across the image */}
+        <div className="animate-shine pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-white/8 to-transparent" />
 
         {/* Content Overlay */}
         <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
